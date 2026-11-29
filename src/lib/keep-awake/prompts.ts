@@ -1,4 +1,4 @@
-import { number, select } from '@inquirer/prompts';
+import { number, select } from "@inquirer/prompts";
 
 export const DEFAULT_HOURS = 4;
 export const DEFAULT_SCREEN = false;
@@ -30,7 +30,7 @@ export async function promptKeepAwakeOptions(
   let hours = presets.hours;
   if (hours === undefined) {
     hours = await deps.askHours({
-      message: 'How many hours to stay awake?',
+      message: "How many hours to stay awake?",
       default: DEFAULT_HOURS,
       min: 1,
       max: 24,
@@ -38,23 +38,23 @@ export async function promptKeepAwakeOptions(
       required: true,
       validate: (value) => {
         if (value === undefined || !Number.isInteger(value)) {
-          return 'Enter an integer from 1 to 24.';
+          return "Enter an integer from 1 to 24.";
         }
         return true;
       },
     });
     if (hours === undefined) {
-      throw new Error('Hours is required.');
+      throw new Error("Hours is required.");
     }
   }
 
   let screen = presets.screen;
   if (screen === undefined) {
     screen = await deps.askScreen({
-      message: 'Keep the screen on?',
+      message: "Keep the screen on?",
       choices: [
-        { name: 'Yes', value: true },
-        { name: 'No', value: false },
+        { name: "Yes", value: true },
+        { name: "No", value: false },
       ],
       default: DEFAULT_SCREEN,
     });
@@ -64,7 +64,7 @@ export async function promptKeepAwakeOptions(
 }
 
 export function formatKeepAwakeInvocation(options: PromptedKeepAwakeOptions): string {
-  return `keep-awake --hours ${options.hours} --screen ${options.screen ? 'yes' : 'no'}`;
+  return `keep-awake --hours ${options.hours} --screen ${options.screen ? "yes" : "no"}`;
 }
 
 export function applyKeepAwakeDefaults(
@@ -73,10 +73,10 @@ export function applyKeepAwakeDefaults(
   if (presets.hours === undefined || presets.screen === undefined) {
     const missing: string[] = [];
     if (presets.hours === undefined) {
-      missing.push('--hours');
+      missing.push("--hours");
     }
     if (presets.screen === undefined) {
-      missing.push('--screen');
+      missing.push("--screen");
     }
     return { missing };
   }

@@ -20,7 +20,7 @@ export function createStdoutProgress(stdout: StdoutLike = process.stdout): Progr
       if (!stdout.isTTY) {
         return;
       }
-      stdout.write('\n');
+      stdout.write("\n");
     },
   };
 }

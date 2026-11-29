@@ -1,4 +1,4 @@
-import type { AiGitSubmitConfig } from './config.js';
+import type { AiGitSubmitConfig } from "./config.js";
 
 const CHARS_PER_TOKEN = 4;
 
@@ -30,7 +30,7 @@ export interface CommitContext {
 }
 
 export interface ChatMessage {
-  role: 'system' | 'user';
+  role: "system" | "user";
   content: string;
 }
 
@@ -46,30 +46,30 @@ export function truncateDiffToTokenBudget(
   if (diff.length <= maxChars) {
     return { diff, truncated: false };
   }
-  const marker = '\n... (diff truncated)\n';
+  const marker = "\n... (diff truncated)\n";
   const keep = Math.max(0, maxChars - marker.length);
   return { diff: `${diff.slice(0, keep)}${marker}`, truncated: true };
 }
 
 export function buildUserPrompt(context: CommitContext): string {
   const parts = [
-    '# REPOSITORY DETAILS:',
+    "# REPOSITORY DETAILS:",
     `Repository name: ${context.repositoryName}`,
-    `Branch name: ${context.branchName || '(unknown)'}`,
-    '',
+    `Branch name: ${context.branchName || "(unknown)"}`,
+    "",
   ];
 
-  if (context.stagedStat.trim() !== '') {
-    parts.push('# STAGED CHANGE SUMMARY:', context.stagedStat.trimEnd(), '');
+  if (context.stagedStat.trim() !== "") {
+    parts.push("# STAGED CHANGE SUMMARY:", context.stagedStat.trimEnd(), "");
   }
 
-  parts.push('# STAGED DIFF:', context.stagedDiff, '');
+  parts.push("# STAGED DIFF:", context.stagedDiff, "");
   parts.push(
-    'Generate a single Conventional Commits message for the STAGED DIFF.',
-    'Output ONLY the commit message.',
+    "Generate a single Conventional Commits message for the STAGED DIFF.",
+    "Output ONLY the commit message.",
   );
 
-  return parts.join('\n');
+  return parts.join("\n");
 }
 
 export function buildChatMessages(
@@ -78,16 +78,16 @@ export function buildChatMessages(
 ): { messages: ChatMessage[]; truncated: boolean } {
   const fixedParts = `${SYSTEM_PROMPT}\n${buildUserPrompt({
     ...context,
-    stagedDiff: '',
+    stagedDiff: "",
   })}`;
   const fixedTokens = estimateTokens(fixedParts);
   const diffBudget = Math.max(256, maxInputTokens - fixedTokens);
   const { diff, truncated } = truncateDiffToTokenBudget(context.stagedDiff, diffBudget);
 
   const messages: ChatMessage[] = [
-    { role: 'system', content: SYSTEM_PROMPT },
+    { role: "system", content: SYSTEM_PROMPT },
     {
-      role: 'user',
+      role: "user",
       content: buildUserPrompt({ ...context, stagedDiff: diff }),
     },
   ];
@@ -97,9 +97,9 @@ export function buildChatMessages(
 
 export function stripCommitMessageFences(raw: string): string {
   let text = raw.trim();
-  if (text.startsWith('```')) {
-    text = text.replace(/^```(?:\w+)?\s*\n?/, '');
-    text = text.replace(/\n?```\s*$/, '');
+  if (text.startsWith("```")) {
+    text = text.replace(/^```(?:\w+)?\s*\n?/, "");
+    text = text.replace(/\n?```\s*$/, "");
     text = text.trim();
   }
   return text;
@@ -112,7 +112,7 @@ export interface GenerateCommitMessageDeps {
 export class LlmError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = 'LlmError';
+    this.name = "LlmError";
   }
 }
 
@@ -124,7 +124,7 @@ export async function generateCommitMessage(
   context: CommitContext,
   config: Pick<
     AiGitSubmitConfig,
-    'apiKey' | 'baseUrl' | 'model' | 'maxInputTokens' | 'maxOutputTokens'
+    "apiKey" | "baseUrl" | "model" | "maxInputTokens" | "maxOutputTokens"
   >,
   deps: GenerateCommitMessageDeps = {},
 ): Promise<string> {
@@ -133,10 +133,10 @@ export async function generateCommitMessage(
 
   const url = `${config.baseUrl}/chat/completions`;
   const response = await fetchFn(url, {
-    method: 'POST',
+    method: "POST",
     headers: {
       Authorization: `Bearer ${config.apiKey}`,
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       model: config.model,
@@ -147,16 +147,16 @@ export async function generateCommitMessage(
   });
 
   if (!response.ok) {
-    const body = await response.text().catch(() => '');
+    const body = await response.text().catch(() => "");
     throw new LlmError(
-      `LLM request failed with status ${response.status}${body ? `: ${body.slice(0, 200)}` : ''}`,
+      `LLM request failed with status ${response.status}${body ? `: ${body.slice(0, 200)}` : ""}`,
     );
   }
 
   const data = (await response.json()) as ChatCompletionsResponse;
   const content = data.choices?.[0]?.message?.content;
-  if (typeof content !== 'string' || content.trim() === '') {
-    throw new LlmError('LLM returned an empty commit message.');
+  if (typeof content !== "string" || content.trim() === "") {
+    throw new LlmError("LLM returned an empty commit message.");
   }
 
   return stripCommitMessageFences(content);

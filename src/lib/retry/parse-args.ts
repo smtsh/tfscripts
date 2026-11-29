@@ -1,11 +1,11 @@
-import { hasUnknownFlags, parsePositiveInt, readFlagValue } from '../cli/flags.js';
-import { isHelpToken } from '../cli/help-args.js';
+import { hasUnknownFlags, parsePositiveInt, readFlagValue } from "../cli/flags.js";
+import { isHelpToken } from "../cli/help-args.js";
 
 export type ParseSuccess =
-  | { ok: true; command: 'help' }
+  | { ok: true; command: "help" }
   | {
       ok: true;
-      command: 'retry';
+      command: "retry";
       noInput: boolean;
       shellCommand: string | undefined;
       times: number | undefined;
@@ -14,20 +14,20 @@ export type ParseSuccess =
 
 export type ParseFailure = {
   ok: false;
-  reason: 'usage' | 'invalid';
+  reason: "usage" | "invalid";
   message: string;
 };
 
 export type ParseResult = ParseSuccess | ParseFailure;
 
-const KNOWN_FLAGS = new Set(['--command', '--times', '--interval', '--no-input']);
-const VALUELESS_FLAGS = new Set(['--no-input']);
+const KNOWN_FLAGS = new Set(["--command", "--times", "--interval", "--no-input"]);
+const VALUELESS_FLAGS = new Set(["--no-input"]);
 
 export function parseArgs(argv: readonly string[]): ParseResult {
   if (argv.length === 0) {
     return {
       ok: true,
-      command: 'retry',
+      command: "retry",
       noInput: false,
       shellCommand: undefined,
       times: undefined,
@@ -41,17 +41,17 @@ export function parseArgs(argv: readonly string[]): ParseResult {
     if (argv.length > 1) {
       return {
         ok: false,
-        reason: 'usage',
+        reason: "usage",
         message: 'Unexpected arguments. Run "retry help" for usage.',
       };
     }
-    return { ok: true, command: 'help' };
+    return { ok: true, command: "help" };
   }
 
-  if (first !== undefined && !first.startsWith('-')) {
+  if (first !== undefined && !first.startsWith("-")) {
     return {
       ok: false,
-      reason: 'usage',
+      reason: "usage",
       message: 'Unexpected arguments. Run "retry help" for usage.',
     };
   }
@@ -60,61 +60,61 @@ export function parseArgs(argv: readonly string[]): ParseResult {
   if (unknown !== undefined) {
     return {
       ok: false,
-      reason: 'usage',
+      reason: "usage",
       message: `Unknown option "${unknown}". Run "retry help" for usage.`,
     };
   }
 
-  const commandFlag = readFlagValue(argv, '--command');
+  const commandFlag = readFlagValue(argv, "--command");
   let shellCommand: string | undefined;
   if (commandFlag.present) {
-    if (commandFlag.value === undefined || commandFlag.value.trim() === '') {
+    if (commandFlag.value === undefined || commandFlag.value.trim() === "") {
       return {
         ok: false,
-        reason: 'invalid',
-        message: '--command requires a value.',
+        reason: "invalid",
+        message: "--command requires a value.",
       };
     }
     shellCommand = commandFlag.value;
   }
 
-  const timesFlag = readFlagValue(argv, '--times');
+  const timesFlag = readFlagValue(argv, "--times");
   let times: number | undefined;
   if (timesFlag.present) {
     if (timesFlag.value === undefined) {
       return {
         ok: false,
-        reason: 'invalid',
-        message: '--times must be an integer of at least 1.',
+        reason: "invalid",
+        message: "--times must be an integer of at least 1.",
       };
     }
     const parsed = parsePositiveInt(timesFlag.value, 1);
     if (parsed === null) {
       return {
         ok: false,
-        reason: 'invalid',
-        message: '--times must be an integer of at least 1.',
+        reason: "invalid",
+        message: "--times must be an integer of at least 1.",
       };
     }
     times = parsed;
   }
 
-  const intervalFlag = readFlagValue(argv, '--interval');
+  const intervalFlag = readFlagValue(argv, "--interval");
   let intervalSeconds: number | undefined;
   if (intervalFlag.present) {
     if (intervalFlag.value === undefined) {
       return {
         ok: false,
-        reason: 'invalid',
-        message: '--interval must be an integer of at least 0.',
+        reason: "invalid",
+        message: "--interval must be an integer of at least 0.",
       };
     }
     const parsed = parsePositiveInt(intervalFlag.value, 0);
     if (parsed === null) {
       return {
         ok: false,
-        reason: 'invalid',
-        message: '--interval must be an integer of at least 0.',
+        reason: "invalid",
+        message: "--interval must be an integer of at least 0.",
       };
     }
     intervalSeconds = parsed;
@@ -122,8 +122,8 @@ export function parseArgs(argv: readonly string[]): ParseResult {
 
   return {
     ok: true,
-    command: 'retry',
-    noInput: argv.includes('--no-input'),
+    command: "retry",
+    noInput: argv.includes("--no-input"),
     shellCommand,
     times,
     intervalSeconds,

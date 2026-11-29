@@ -1,5 +1,5 @@
-import type { RepoEntry } from '../infra/config.js';
-import { fetchWithRetry, type FetchWithRetryDeps } from '../infra/fetch-retry.js';
+import type { RepoEntry } from "../infra/config.js";
+import { fetchWithRetry, type FetchWithRetryDeps } from "../infra/fetch-retry.js";
 import {
   countAheadUpstream,
   countBehindUpstream,
@@ -10,12 +10,12 @@ import {
   getUpstreamRef,
   isNetworkError,
   type GitDeps,
-} from '../infra/git.js';
-import { tryBeginRemoteOperation } from '../infra/remote-operation-throttle.js';
-import { resolveRepoTarget, type ResolveRepoTargetDeps } from '../infra/repo-target.js';
-import { defaultStatePath, repoStateKey } from '../infra/state.js';
+} from "../infra/git.js";
+import { tryBeginRemoteOperation } from "../infra/remote-operation-throttle.js";
+import { resolveRepoTarget, type ResolveRepoTargetDeps } from "../infra/repo-target.js";
+import { defaultStatePath, repoStateKey } from "../infra/state.js";
 
-export type CheckStatus = 'ok' | 'failed';
+export type CheckStatus = "ok" | "failed";
 
 export interface CheckOneResult {
   name: string;
@@ -39,7 +39,7 @@ export interface CheckOneDeps extends FetchWithRetryDeps, ResolveRepoTargetDeps 
   statePath?: string;
   now?: () => Date;
   readStateFile?: (path: string) => string;
-  writeStateFile?: (path: string, data: string, encoding: 'utf8') => void;
+  writeStateFile?: (path: string, data: string, encoding: "utf8") => void;
   mkdirState?: (path: string, options: { recursive: boolean }) => void;
 }
 
@@ -59,7 +59,7 @@ function failResult(entry: RepoEntry, branch: string, reason: string): CheckOneR
     name: entry.name,
     path: entry.path,
     branch,
-    status: 'failed',
+    status: "failed",
     remoteBehind: 0,
     localAhead: 0,
     dirtyLines: 0,
@@ -68,7 +68,7 @@ function failResult(entry: RepoEntry, branch: string, reason: string): CheckOneR
 }
 
 export async function checkOne(entry: RepoEntry, deps: CheckOneDeps = {}): Promise<CheckOneResult> {
-  let branch = '';
+  let branch = "";
   let working = entry;
   let git: GitDeps;
   let accessPath: (path: string) => Promise<void>;
@@ -112,7 +112,7 @@ export async function checkOne(entry: RepoEntry, deps: CheckOneDeps = {}): Promi
   try {
     await getUpstreamRef(git);
   } catch {
-    return failResult(working, branch, 'current branch has no upstream');
+    return failResult(working, branch, "current branch has no upstream");
   }
 
   try {
@@ -138,7 +138,7 @@ export async function checkOne(entry: RepoEntry, deps: CheckOneDeps = {}): Promi
       name: working.name,
       path: working.path,
       branch,
-      status: 'ok',
+      status: "ok",
       remoteBehind,
       localAhead,
       dirtyLines,

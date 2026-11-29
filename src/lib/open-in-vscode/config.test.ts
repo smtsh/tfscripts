@@ -1,142 +1,142 @@
-import { describe, expect, it } from 'vitest';
-import { stringify } from 'yaml';
-import { ConfigError, defaultSettingsPath, resolveOpenPath, tryLoadSettings } from './config.js';
+import { describe, expect, it } from "vitest";
+import { stringify } from "yaml";
+import { ConfigError, defaultSettingsPath, resolveOpenPath, tryLoadSettings } from "./config.js";
 
-describe('defaultSettingsPath', () => {
-  it('resolves under ~/.tfscripts/open-in-vscode/settings.yml', () => {
-    expect(defaultSettingsPath('/home/me')).toBe('/home/me/.tfscripts/open-in-vscode/settings.yml');
+describe("defaultSettingsPath", () => {
+  it("resolves under ~/.tfscripts/open-in-vscode/settings.yml", () => {
+    expect(defaultSettingsPath("/home/me")).toBe("/home/me/.tfscripts/open-in-vscode/settings.yml");
   });
 });
 
-describe('tryLoadSettings', () => {
-  it('returns null when the settings file is missing', () => {
+describe("tryLoadSettings", () => {
+  it("returns null when the settings file is missing", () => {
     const settings = tryLoadSettings({
-      settingsPath: '/missing.yml',
-      home: '/Users/me',
+      settingsPath: "/missing.yml",
+      home: "/Users/me",
       readFile: () => {
-        const err = new Error('ENOENT') as NodeJS.ErrnoException;
-        err.code = 'ENOENT';
+        const err = new Error("ENOENT") as NodeJS.ErrnoException;
+        err.code = "ENOENT";
         throw err;
       },
     });
     expect(settings).toBeNull();
   });
 
-  it('loads path-configs, expands ~, and rejects duplicate aliases', () => {
+  it("loads path-configs, expands ~, and rejects duplicate aliases", () => {
     const settings = tryLoadSettings({
-      settingsPath: '/cfg/settings.yml',
-      home: '/Users/me',
+      settingsPath: "/cfg/settings.yml",
+      home: "/Users/me",
       readFile: () =>
         stringify({
-          'path-configs': [
-            { path: '~/code/foo', alias: 'foo' },
-            { path: '/abs/bar', alias: 'bar' },
+          "path-configs": [
+            { path: "~/code/foo", alias: "foo" },
+            { path: "/abs/bar", alias: "bar" },
           ],
         }),
     });
 
     expect(settings).toEqual({
       pathConfigs: [
-        { path: '/Users/me/code/foo', alias: 'foo' },
-        { path: '/abs/bar', alias: 'bar' },
+        { path: "/Users/me/code/foo", alias: "foo" },
+        { path: "/abs/bar", alias: "bar" },
       ],
     });
 
     expect(() =>
       tryLoadSettings({
-        settingsPath: '/cfg.yml',
-        home: '/Users/me',
+        settingsPath: "/cfg.yml",
+        home: "/Users/me",
         readFile: () =>
           stringify({
-            'path-configs': [
-              { path: '/a', alias: 'x' },
-              { path: '/b', alias: 'x' },
+            "path-configs": [
+              { path: "/a", alias: "x" },
+              { path: "/b", alias: "x" },
             ],
           }),
       }),
     ).toThrow(/duplicate alias "x"/i);
   });
 
-  it('throws on invalid YAML or schema', () => {
+  it("throws on invalid YAML or schema", () => {
     expect(() =>
       tryLoadSettings({
-        settingsPath: '/cfg.yml',
-        home: '/Users/me',
-        readFile: () => '{not-json',
+        settingsPath: "/cfg.yml",
+        home: "/Users/me",
+        readFile: () => "{not-json",
       }),
     ).toThrow(ConfigError);
 
     expect(() =>
       tryLoadSettings({
-        settingsPath: '/cfg.yml',
-        home: '/Users/me',
+        settingsPath: "/cfg.yml",
+        home: "/Users/me",
         readFile: () => stringify({}),
       }),
     ).toThrow(/path-configs/);
 
     expect(() =>
       tryLoadSettings({
-        settingsPath: '/cfg.yml',
-        home: '/Users/me',
-        readFile: () => stringify({ 'path-configs': [{ path: '', alias: 'x' }] }),
+        settingsPath: "/cfg.yml",
+        home: "/Users/me",
+        readFile: () => stringify({ "path-configs": [{ path: "", alias: "x" }] }),
       }),
     ).toThrow(/path/);
 
     expect(() =>
       tryLoadSettings({
-        settingsPath: '/cfg.yml',
-        home: '/Users/me',
-        readFile: () => stringify({ 'path-configs': [{ path: '/a', alias: '' }] }),
+        settingsPath: "/cfg.yml",
+        home: "/Users/me",
+        readFile: () => stringify({ "path-configs": [{ path: "/a", alias: "" }] }),
       }),
     ).toThrow(/alias/);
   });
 
-  it('allows an empty path-configs array', () => {
+  it("allows an empty path-configs array", () => {
     expect(
       tryLoadSettings({
-        settingsPath: '/cfg.yml',
-        home: '/Users/me',
-        readFile: () => stringify({ 'path-configs': [] }),
+        settingsPath: "/cfg.yml",
+        home: "/Users/me",
+        readFile: () => stringify({ "path-configs": [] }),
       }),
     ).toEqual({ pathConfigs: [] });
   });
 });
 
-describe('resolveOpenPath', () => {
-  it('resolves an alias when settings exist', () => {
-    const resolved = resolveOpenPath('demo', {
-      home: '/Users/me',
-      settingsPath: '/cfg.yml',
+describe("resolveOpenPath", () => {
+  it("resolves an alias when settings exist", () => {
+    const resolved = resolveOpenPath("demo", {
+      home: "/Users/me",
+      settingsPath: "/cfg.yml",
       readFile: () =>
         stringify({
-          'path-configs': [{ path: '~/tmp/demo', alias: 'demo' }],
+          "path-configs": [{ path: "~/tmp/demo", alias: "demo" }],
         }),
     });
-    expect(resolved).toBe('/Users/me/tmp/demo');
+    expect(resolved).toBe("/Users/me/tmp/demo");
   });
 
-  it('treats the value as a path when there is no matching alias', () => {
+  it("treats the value as a path when there is no matching alias", () => {
     expect(
-      resolveOpenPath('~/repos/app', {
-        home: '/Users/me',
-        settingsPath: '/missing.yml',
+      resolveOpenPath("~/repos/app", {
+        home: "/Users/me",
+        settingsPath: "/missing.yml",
         readFile: () => {
-          const err = new Error('ENOENT') as NodeJS.ErrnoException;
-          err.code = 'ENOENT';
+          const err = new Error("ENOENT") as NodeJS.ErrnoException;
+          err.code = "ENOENT";
           throw err;
         },
       }),
-    ).toBe('/Users/me/repos/app');
+    ).toBe("/Users/me/repos/app");
 
     expect(
-      resolveOpenPath('/tmp/demo', {
-        home: '/Users/me',
-        settingsPath: '/cfg.yml',
+      resolveOpenPath("/tmp/demo", {
+        home: "/Users/me",
+        settingsPath: "/cfg.yml",
         readFile: () =>
           stringify({
-            'path-configs': [{ path: '/other', alias: 'other' }],
+            "path-configs": [{ path: "/other", alias: "other" }],
           }),
       }),
-    ).toBe('/tmp/demo');
+    ).toBe("/tmp/demo");
   });
 });

@@ -1,15 +1,15 @@
-import { EXIT_USAGE, exitCodeForParseFailure } from './lib/cli/exit-codes.js';
-import { assertSupportedPlatform } from './lib/cli/platform.js';
-import { resolveInteractiveOptions } from './lib/cli/resolve-options.js';
-import { runCliMain } from './lib/cli/run-main.js';
-import { HELP_TEXT } from './lib/retry/help.js';
-import { parseArgs } from './lib/retry/parse-args.js';
+import { EXIT_USAGE, exitCodeForParseFailure } from "./lib/cli/exit-codes.js";
+import { assertSupportedPlatform } from "./lib/cli/platform.js";
+import { resolveInteractiveOptions } from "./lib/cli/resolve-options.js";
+import { runCliMain } from "./lib/cli/run-main.js";
+import { HELP_TEXT } from "./lib/retry/help.js";
+import { parseArgs } from "./lib/retry/parse-args.js";
 import {
   applyRetryDefaults,
   formatRetryInvocation,
   promptRetryOptions,
-} from './lib/retry/prompts.js';
-import { formatRetryNotice, runRetry, runShellCommand } from './lib/retry/run.js';
+} from "./lib/retry/prompts.js";
+import { formatRetryNotice, runRetry, runShellCommand } from "./lib/retry/run.js";
 
 async function sleep(ms: number): Promise<void> {
   await new Promise((resolve) => {
@@ -22,19 +22,19 @@ async function main(argv: readonly string[]): Promise<number> {
 
   if (!parsed.ok) {
     console.error(parsed.message);
-    if (parsed.reason === 'usage') {
-      console.error('');
+    if (parsed.reason === "usage") {
+      console.error("");
       console.error(HELP_TEXT.trimEnd());
     }
     return exitCodeForParseFailure(parsed.reason);
   }
 
-  if (parsed.command === 'help') {
+  if (parsed.command === "help") {
     console.log(HELP_TEXT.trimEnd());
     return 0;
   }
 
-  assertSupportedPlatform({ command: 'retry', supported: ['darwin', 'linux'] });
+  assertSupportedPlatform({ command: "retry", supported: ["darwin", "linux"] });
 
   const presets = {
     command: parsed.shellCommand,
@@ -54,7 +54,7 @@ async function main(argv: readonly string[]): Promise<number> {
 
   if (!resolved.ok) {
     console.error(
-      `Missing required option${resolved.missing.length > 1 ? 's' : ''}: ${resolved.missing.join(', ')}.`,
+      `Missing required option${resolved.missing.length > 1 ? "s" : ""}: ${resolved.missing.join(", ")}.`,
     );
     console.error('Run "retry help" for usage.');
     return EXIT_USAGE;

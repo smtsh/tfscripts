@@ -1,9 +1,9 @@
-import { canPrompt } from './interactive.js';
+import { canPrompt } from "./interactive.js";
 
 export type DefaultsResult<T> = T | { missing: readonly string[] };
 
 function isMissingResult<T>(result: DefaultsResult<T>): result is { missing: readonly string[] } {
-  return typeof result === 'object' && result !== null && 'missing' in result;
+  return typeof result === "object" && result !== null && "missing" in result;
 }
 
 export type ResolveInteractiveResult<T> =

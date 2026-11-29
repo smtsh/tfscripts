@@ -1,8 +1,8 @@
-import { COMPLETION_TOKEN } from './completion.js';
-import { EXIT_FAILURE } from './exit-codes.js';
-import { isHelpToken } from './help-args.js';
-import { PlatformNotSupportedError } from './platform.js';
-import { acquireRunLock, RunLockError, type RunLockHandle } from './run-lock.js';
+import { COMPLETION_TOKEN } from "./completion.js";
+import { EXIT_FAILURE } from "./exit-codes.js";
+import { isHelpToken } from "./help-args.js";
+import { PlatformNotSupportedError } from "./platform.js";
+import { acquireRunLock, RunLockError, type RunLockHandle } from "./run-lock.js";
 
 export interface RunCliMainDeps {
   acquireLock?: () => RunLockHandle;
@@ -36,8 +36,8 @@ export async function runCliMain(
     }
     exitCode = await main();
   } catch (error) {
-    if (error instanceof Error && error.name === 'ExitPromptError') {
-      console.error('Cancelled.');
+    if (error instanceof Error && error.name === "ExitPromptError") {
+      console.error("Cancelled.");
       exitCode = 1;
     } else if (error instanceof PlatformNotSupportedError || error instanceof RunLockError) {
       console.error(error.message);

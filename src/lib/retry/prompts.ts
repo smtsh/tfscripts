@@ -1,4 +1,4 @@
-import { input, number } from '@inquirer/prompts';
+import { input, number } from "@inquirer/prompts";
 
 export const DEFAULT_TIMES = 10;
 export const DEFAULT_INTERVAL_SECONDS = 10;
@@ -34,32 +34,32 @@ export async function promptRetryOptions(
   let command = presets.command;
   if (command === undefined) {
     const answered = await deps.askCommand({
-      message: 'Command to run:',
+      message: "Command to run:",
       required: true,
       validate: (value) => {
         if (value.trim().length === 0) {
-          return 'Enter a command.';
+          return "Enter a command.";
         }
         return true;
       },
     });
     command = answered.trim();
     if (command.length === 0) {
-      throw new Error('Command is required.');
+      throw new Error("Command is required.");
     }
   }
 
   let times = presets.times;
   if (times === undefined) {
     times = await deps.askTimes({
-      message: 'How many times should the command run?',
+      message: "How many times should the command run?",
       default: DEFAULT_TIMES,
       min: 1,
       step: 1,
       required: true,
       validate: (value) => {
         if (!Number.isInteger(value) || value < 1) {
-          return 'Enter an integer of at least 1.';
+          return "Enter an integer of at least 1.";
         }
         return true;
       },
@@ -69,14 +69,14 @@ export async function promptRetryOptions(
   let intervalSeconds = presets.intervalSeconds;
   if (intervalSeconds === undefined) {
     intervalSeconds = await deps.askInterval({
-      message: 'How many seconds between retries?',
+      message: "How many seconds between retries?",
       default: DEFAULT_INTERVAL_SECONDS,
       min: 0,
       step: 1,
       required: true,
       validate: (value) => {
         if (!Number.isInteger(value) || value < 0) {
-          return 'Enter an integer of at least 0.';
+          return "Enter an integer of at least 0.";
         }
         return true;
       },
@@ -99,7 +99,7 @@ export function applyRetryDefaults(
   presets: PromptRetryPresets,
 ): PromptedRetryOptions | { missing: string[] } {
   if (presets.command === undefined) {
-    return { missing: ['--command'] };
+    return { missing: ["--command"] };
   }
   return {
     command: presets.command,

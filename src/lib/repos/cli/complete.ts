@@ -1,8 +1,8 @@
-import { filterByPrefix } from '../../cli/completion.js';
-import { defaultSettingsPath, loadSettings, type RepoSyncSettings } from '../infra/config.js';
+import { filterByPrefix } from "../../cli/completion.js";
+import { defaultSettingsPath, loadSettings, type RepoSyncSettings } from "../infra/config.js";
 
-const ROOT_ACTIONS = ['update', 'check', 'list', 'submit', 'help'] as const;
-const HELP_TOPICS = ['update', 'check', 'list', 'submit'] as const;
+const ROOT_ACTIONS = ["update", "check", "list", "submit", "help"] as const;
+const HELP_TOPICS = ["update", "check", "list", "submit"] as const;
 
 export interface CompleteReposDeps {
   settingsPath?: string;
@@ -44,22 +44,22 @@ export function completeRepos(
     return [...ROOT_ACTIONS];
   }
 
-  const prefix = words[words.length - 1] ?? '';
+  const prefix = words[words.length - 1] ?? "";
   const prior = words.slice(0, -1);
 
   if (prior.length === 0) {
     return filterByPrefix(ROOT_ACTIONS, prefix);
   }
 
-  if (prior.length === 1 && prior[0] === 'help') {
+  if (prior.length === 1 && prior[0] === "help") {
     return filterByPrefix(HELP_TOPICS, prefix);
   }
 
-  if (prior.length === 1 && prior[0] === 'submit') {
-    return filterByPrefix(['--name'], prefix);
+  if (prior.length === 1 && prior[0] === "submit") {
+    return filterByPrefix(["--name"], prefix);
   }
 
-  if (prior.length === 2 && prior[0] === 'submit' && prior[1] === '--name') {
+  if (prior.length === 2 && prior[0] === "submit" && prior[1] === "--name") {
     return filterByPrefix(loadRepoNames(deps), prefix);
   }
 

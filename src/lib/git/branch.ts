@@ -1,8 +1,8 @@
-import { execGit, type GitDeps } from './exec.js';
+import { execGit, type GitDeps } from "./exec.js";
 
 /** Resolves the current branch; throws if git fails. */
 export async function getBranchName(deps: GitDeps = {}): Promise<string> {
-  const { stdout } = await execGit(deps, ['rev-parse', '--abbrev-ref', 'HEAD']);
+  const { stdout } = await execGit(deps, ["rev-parse", "--abbrev-ref", "HEAD"]);
   return stdout.trim();
 }
 
@@ -11,6 +11,6 @@ export async function getBranchNameOrEmpty(deps: GitDeps = {}): Promise<string> 
   try {
     return await getBranchName(deps);
   } catch {
-    return '';
+    return "";
   }
 }

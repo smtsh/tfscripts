@@ -1,35 +1,35 @@
-import { hasUnknownFlags, parseYesNoFlag, readFlagValue } from '../cli/flags.js';
-import { isHelpToken } from '../cli/help-args.js';
+import { hasUnknownFlags, parseYesNoFlag, readFlagValue } from "../cli/flags.js";
+import { isHelpToken } from "../cli/help-args.js";
 
 export type ParseSuccess =
-  | { ok: true; command: 'help' }
-  | { ok: true; command: 'open'; path: string; reuseWindow: boolean };
+  | { ok: true; command: "help" }
+  | { ok: true; command: "open"; path: string; reuseWindow: boolean };
 
 export type ParseFailure = {
   ok: false;
-  reason: 'usage' | 'invalid';
+  reason: "usage" | "invalid";
   message: string;
 };
 
 export type ParseResult = ParseSuccess | ParseFailure;
 
-const KNOWN_FLAGS = new Set(['--path', '--reuse-window']);
+const KNOWN_FLAGS = new Set(["--path", "--reuse-window"]);
 
 export function parseArgs(argv: readonly string[]): ParseResult {
   if (argv.length === 0) {
-    return { ok: true, command: 'help' };
+    return { ok: true, command: "help" };
   }
 
   const [first] = argv;
 
   if (isHelpToken(first)) {
-    return { ok: true, command: 'help' };
+    return { ok: true, command: "help" };
   }
 
-  if (first !== undefined && !first.startsWith('-')) {
+  if (first !== undefined && !first.startsWith("-")) {
     return {
       ok: false,
-      reason: 'usage',
+      reason: "usage",
       message: `Unknown command "${first}". Run "open-in-vscode help" for usage.`,
     };
   }
@@ -38,35 +38,35 @@ export function parseArgs(argv: readonly string[]): ParseResult {
   if (unknown !== undefined) {
     return {
       ok: false,
-      reason: 'usage',
+      reason: "usage",
       message: `Unknown option "${unknown}". Run "open-in-vscode help" for usage.`,
     };
   }
 
-  const pathFlag = readFlagValue(argv, '--path');
+  const pathFlag = readFlagValue(argv, "--path");
   if (!pathFlag.present) {
     return {
       ok: false,
-      reason: 'usage',
+      reason: "usage",
       message: 'Missing --path. Run "open-in-vscode help" for usage.',
     };
   }
-  if (pathFlag.value === undefined || pathFlag.value.trim() === '') {
+  if (pathFlag.value === undefined || pathFlag.value.trim() === "") {
     return {
       ok: false,
-      reason: 'invalid',
-      message: '--path requires a value.',
+      reason: "invalid",
+      message: "--path requires a value.",
     };
   }
 
-  const reuse = parseYesNoFlag(argv, '--reuse-window');
+  const reuse = parseYesNoFlag(argv, "--reuse-window");
   if (!reuse.ok) {
-    return { ok: false, reason: 'invalid', message: reuse.message };
+    return { ok: false, reason: "invalid", message: reuse.message };
   }
 
   return {
     ok: true,
-    command: 'open',
+    command: "open",
     path: pathFlag.value,
     reuseWindow: reuse.value ?? true,
   };

@@ -1,19 +1,19 @@
-import { describe, expect, it, vi } from 'vitest';
-import { submitOne } from './submit-one.js';
-import type { RepoEntry } from '../infra/config.js';
+import { describe, expect, it, vi } from "vitest";
+import { submitOne } from "./submit-one.js";
+import type { RepoEntry } from "../infra/config.js";
 
-describe('submitOne', () => {
-  it('runs executeSubmit with local cwd and parsed parameters', async () => {
+describe("submitOne", () => {
+  it("runs executeSubmit with local cwd and parsed parameters", async () => {
     const executeSubmitFn = vi.fn().mockResolvedValue(0);
     const entry: RepoEntry = {
-      path: '/local/tfscripts',
-      name: 'tfscripts',
-      environment: 'local',
-      aiGitSubmitParameters: ['--add yes', '--push yes'],
+      path: "/local/tfscripts",
+      name: "tfscripts",
+      environment: "local",
+      aiGitSubmitParameters: ["--add yes", "--push yes"],
     };
 
     const exitCode = await submitOne(entry, {
-      accessPath: async () => undefined,
+      accessPath: () => Promise.resolve(),
       executeSubmitFn,
       error: vi.fn(),
     });
@@ -22,27 +22,27 @@ describe('submitOne', () => {
     expect(executeSubmitFn).toHaveBeenCalledWith(
       { add: true, push: true, protectMain: undefined, noInput: true },
       expect.objectContaining({
-        git: expect.objectContaining({ cwd: '/local/tfscripts' }),
+        git: expect.objectContaining({ cwd: "/local/tfscripts" }),
         isTTY: false,
       }),
     );
   });
 
-  it('runs executeSubmit with SSH git deps for remote entries', async () => {
+  it("runs executeSubmit with SSH git deps for remote entries", async () => {
     const executeSubmitFn = vi.fn().mockResolvedValue(0);
     const execFile = vi.fn();
     const execFileWithStdin = vi.fn();
     const entry: RepoEntry = {
-      path: '~/repos/tfscripts',
-      name: 'tfscripts',
-      environment: 'ssh',
-      sshHost: 'dev-server-1',
-      aiGitSubmitParameters: ['--add yes'],
+      path: "~/repos/tfscripts",
+      name: "tfscripts",
+      environment: "ssh",
+      sshHost: "dev-server-1",
+      aiGitSubmitParameters: ["--add yes"],
     };
 
     const exitCode = await submitOne(entry, {
-      resolveRemoteHome: async () => '/home/me',
-      accessPath: async () => undefined,
+      resolveRemoteHome: () => Promise.resolve("/home/me"),
+      accessPath: () => Promise.resolve(),
       git: { execFile, execFileWithStdin },
       executeSubmitFn,
       error: vi.fn(),
@@ -53,7 +53,7 @@ describe('submitOne', () => {
       { add: true, push: undefined, protectMain: undefined, noInput: true },
       expect.objectContaining({
         git: expect.objectContaining({
-          cwd: '/home/me/repos/tfscripts',
+          cwd: "/home/me/repos/tfscripts",
           execFile,
           execFileWithStdin,
         }),
@@ -61,14 +61,14 @@ describe('submitOne', () => {
     );
   });
 
-  it('returns usage exit when ai-git-submit-parameters are invalid', async () => {
+  it("returns usage exit when ai-git-submit-parameters are invalid", async () => {
     const error = vi.fn();
     const executeSubmitFn = vi.fn();
     const entry: RepoEntry = {
-      path: '/local/app',
-      name: 'app',
-      environment: 'local',
-      aiGitSubmitParameters: ['--bogus'],
+      path: "/local/app",
+      name: "app",
+      environment: "local",
+      aiGitSubmitParameters: ["--bogus"],
     };
 
     const exitCode = await submitOne(entry, {
@@ -83,18 +83,18 @@ describe('submitOne', () => {
     );
   });
 
-  it('fails when the repo path does not exist', async () => {
+  it("fails when the repo path does not exist", async () => {
     const error = vi.fn();
     const executeSubmitFn = vi.fn();
     const entry: RepoEntry = {
-      path: '/missing',
-      name: 'missing',
-      environment: 'local',
+      path: "/missing",
+      name: "missing",
+      environment: "local",
     };
 
     const exitCode = await submitOne(entry, {
-      accessPath: async () => {
-        throw new Error('ENOENT');
+      accessPath: () => {
+        throw new Error("ENOENT");
       },
       executeSubmitFn,
       error,
@@ -102,6 +102,6 @@ describe('submitOne', () => {
 
     expect(exitCode).toBe(1);
     expect(executeSubmitFn).not.toHaveBeenCalled();
-    expect(error).toHaveBeenCalledWith('path does not exist: /missing');
+    expect(error).toHaveBeenCalledWith("path does not exist: /missing");
   });
 });

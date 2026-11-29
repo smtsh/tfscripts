@@ -1,12 +1,12 @@
-import { access } from 'node:fs/promises';
-import type { RepoEntry } from './config.js';
-import type { ExecFileFn, GitDeps } from '../../git/exec.js';
+import { access } from "node:fs/promises";
+import type { RepoEntry } from "./config.js";
+import type { ExecFileFn, GitDeps } from "../../git/exec.js";
 import {
   createSshAccessPath,
   createSshGitDeps,
   expandRemoteHome,
   resolveRemoteHome,
-} from './ssh.js';
+} from "./ssh.js";
 
 export interface ResolvedRepoTarget {
   entry: RepoEntry;
@@ -40,7 +40,7 @@ export async function resolveRepoTarget(
   entry: RepoEntry,
   deps: ResolveRepoTargetDeps = {},
 ): Promise<ResolvedRepoTarget> {
-  if (entry.environment !== 'ssh') {
+  if (entry.environment !== "ssh") {
     return {
       entry,
       git: { ...deps.git, cwd: deps.git?.cwd ?? entry.path },
@@ -49,7 +49,7 @@ export async function resolveRepoTarget(
   }
 
   const host = entry.sshHost;
-  if (host === undefined || host === '') {
+  if (host === undefined || host === "") {
     throw new Error('ssh-host is required when environment is "ssh"');
   }
 

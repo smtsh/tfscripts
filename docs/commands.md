@@ -4,7 +4,7 @@ Run from the repo root. Script names live in `package.json` `scripts`. Stack: [t
 
 ## Setup
 
-Node.js 22+. `@mengtaoxin/oxc-config` is on GitHub Packages — export `NODE_AUTH_TOKEN` (PAT with `read:packages`) before install so [`.npmrc`](../.npmrc) can authenticate.
+Node.js 22+. `@smtsh/oxc-config` is on GitHub Packages — export `NODE_AUTH_TOKEN` (PAT with `read:packages`) before install so [`.npmrc`](../.npmrc) can authenticate.
 
 ```sh
 npm install

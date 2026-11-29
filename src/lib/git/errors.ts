@@ -1,6 +1,6 @@
-import { errorMessage } from '../retry-policy/network-error.js';
+import { errorMessage } from "../retry-policy/network-error.js";
 
-export { errorMessage } from '../retry-policy/network-error.js';
+export { errorMessage } from "../retry-policy/network-error.js";
 
 export function isConflictError(error: unknown): boolean {
   const message = errorMessage(error);

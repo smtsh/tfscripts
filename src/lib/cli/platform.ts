@@ -1,7 +1,7 @@
 const PLATFORM_LABELS: Readonly<Record<string, string>> = {
-  darwin: 'macOS',
-  linux: 'Linux',
-  win32: 'Windows',
+  darwin: "macOS",
+  linux: "Linux",
+  win32: "Windows",
 };
 
 function platformLabel(platform: string): string {
@@ -14,7 +14,7 @@ export class PlatformNotSupportedError extends Error {
 
   constructor(command: string, platform: string) {
     super(`${command} is not supported on ${platformLabel(platform)}.`);
-    this.name = 'PlatformNotSupportedError';
+    this.name = "PlatformNotSupportedError";
     this.command = command;
     this.platform = platform;
   }

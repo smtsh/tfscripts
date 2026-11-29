@@ -1,5 +1,5 @@
-import { defineConfig } from 'oxlint';
-import node from '@mengtaoxin/oxc-config/node';
+import { defineConfig } from "oxlint";
+import node from "@smtsh/oxc-config/node";
 
 export default defineConfig({
   extends: [node],

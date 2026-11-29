@@ -1,16 +1,16 @@
-import { readFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
-import { homedir } from 'node:os';
-import { parse as parseYaml } from 'yaml';
+import { readFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { homedir } from "node:os";
+import { parse as parseYaml } from "yaml";
 
 export class ConfigError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = 'ConfigError';
+    this.name = "ConfigError";
   }
 }
 
-export type RepoEnvironment = 'local' | 'ssh';
+export type RepoEnvironment = "local" | "ssh";
 
 export interface RepoEntry {
   path: string;
@@ -38,14 +38,14 @@ export interface RepoSyncSettings {
 }
 
 export function defaultSettingsPath(home: string = homedir()): string {
-  return join(home, '.tfscripts', 'repos', 'settings.yml');
+  return join(home, ".tfscripts", "repos", "settings.yml");
 }
 
 function expandHome(path: string, home: string): string {
-  if (path === '~') {
+  if (path === "~") {
     return home;
   }
-  if (path.startsWith('~/') || path.startsWith('~\\')) {
+  if (path.startsWith("~/") || path.startsWith("~\\")) {
     return join(home, path.slice(2));
   }
   return path;
@@ -59,9 +59,9 @@ export interface LoadSettingsDeps {
 
 function parseEnvironment(raw: unknown, index: number): RepoEnvironment {
   if (raw === undefined) {
-    return 'local';
+    return "local";
   }
-  if (raw !== 'local' && raw !== 'ssh') {
+  if (raw !== "local" && raw !== "ssh") {
     throw new ConfigError(`repos[${index}].environment must be "local" or "ssh".`);
   }
   return raw;
@@ -73,15 +73,15 @@ function parseSshHost(
   index: number,
 ): string | undefined {
   if (raw === undefined) {
-    if (environment === 'ssh') {
+    if (environment === "ssh") {
       throw new ConfigError(`repos[${index}].ssh-host is required when environment is "ssh".`);
     }
     return undefined;
   }
-  if (typeof raw !== 'string' || raw.trim() === '') {
+  if (typeof raw !== "string" || raw.trim() === "") {
     throw new ConfigError(`repos[${index}].ssh-host must be a non-empty string.`);
   }
-  if (environment !== 'ssh') {
+  if (environment !== "ssh") {
     throw new ConfigError(`repos[${index}].ssh-host is only valid when environment is "ssh".`);
   }
   return raw.trim();
@@ -100,7 +100,7 @@ function parseStringArrayField(
   }
   const values: string[] = [];
   for (const item of raw) {
-    if (typeof item !== 'string' || item.trim() === '') {
+    if (typeof item !== "string" || item.trim() === "") {
       throw new ConfigError(`repos[${index}].${fieldName} must be an array of non-empty strings.`);
     }
     values.push(item.trim());
@@ -109,31 +109,31 @@ function parseStringArrayField(
 }
 
 function parseAiGitSubmitParameters(raw: unknown, index: number): readonly string[] | undefined {
-  return parseStringArrayField(raw, index, 'ai-git-submit-parameters');
+  return parseStringArrayField(raw, index, "ai-git-submit-parameters");
 }
 
 function parseAfterUpdateCommands(raw: unknown, index: number): readonly string[] | undefined {
-  return parseStringArrayField(raw, index, 'after-update-commands');
+  return parseStringArrayField(raw, index, "after-update-commands");
 }
 
 function parseName(raw: unknown, resolvedPath: string, index: number): string {
   if (raw === undefined) {
     return basename(resolvedPath);
   }
-  if (typeof raw !== 'string' || raw.trim() === '') {
+  if (typeof raw !== "string" || raw.trim() === "") {
     throw new ConfigError(`repos[${index}].name must be a non-empty string.`);
   }
   return raw.trim();
 }
 
-const SHOW_COMMIT_COUNT_KEY = 'list.show-commit-count';
-const REMOTE_OPERATION_THROTTLING_KEY = 'remote-operation.throttling';
+const SHOW_COMMIT_COUNT_KEY = "list.show-commit-count";
+const REMOTE_OPERATION_THROTTLING_KEY = "remote-operation.throttling";
 
 function parseShowCommitCountDays(raw: unknown): number | undefined {
   if (raw === undefined) {
     return undefined;
   }
-  if (typeof raw !== 'number' || !Number.isInteger(raw) || raw < 1) {
+  if (typeof raw !== "number" || !Number.isInteger(raw) || raw < 1) {
     throw new ConfigError(`${SHOW_COMMIT_COUNT_KEY} must be a positive integer.`);
   }
   return raw;
@@ -143,7 +143,7 @@ function parseRemoteOperationThrottlingSeconds(raw: unknown): number {
   if (raw === undefined) {
     return DEFAULT_REMOTE_OPERATION_THROTTLING_SECONDS;
   }
-  if (typeof raw !== 'number' || !Number.isInteger(raw) || raw < 1) {
+  if (typeof raw !== "number" || !Number.isInteger(raw) || raw < 1) {
     throw new ConfigError(`${REMOTE_OPERATION_THROTTLING_KEY} must be a positive integer.`);
   }
   return raw;
@@ -151,13 +151,13 @@ function parseRemoteOperationThrottlingSeconds(raw: unknown): number {
 
 export function loadSettings(deps: LoadSettingsDeps): RepoSyncSettings {
   const home = deps.home ?? homedir();
-  const readFile = deps.readFile ?? ((path) => readFileSync(path, 'utf8'));
+  const readFile = deps.readFile ?? ((path) => readFileSync(path, "utf8"));
 
   let raw: string;
   try {
     raw = readFile(deps.settingsPath);
   } catch (error) {
-    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+    if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
       throw new ConfigError(
         `Settings file not found: ${deps.settingsPath}. Create ~/.tfscripts/repos/settings.yml with a "repos" list.`,
       );
@@ -172,7 +172,7 @@ export function loadSettings(deps: LoadSettingsDeps): RepoSyncSettings {
     throw new ConfigError(`Invalid YAML in settings file: ${deps.settingsPath}`);
   }
 
-  if (parsed === null || typeof parsed !== 'object' || !('repos' in parsed)) {
+  if (parsed === null || typeof parsed !== "object" || !("repos" in parsed)) {
     throw new ConfigError('Settings must include a "repos" array.');
   }
 
@@ -197,31 +197,31 @@ export function loadSettings(deps: LoadSettingsDeps): RepoSyncSettings {
   const entries: RepoEntry[] = [];
   for (let i = 0; i < repos.length; i++) {
     const item = repos[i];
-    if (item === null || typeof item !== 'object' || !('path' in item)) {
+    if (item === null || typeof item !== "object" || !("path" in item)) {
       throw new ConfigError(`repos[${i}] must have a string "path".`);
     }
     const repoRecord = item as {
       path: unknown;
       name?: unknown;
       environment?: unknown;
-      'ssh-host'?: unknown;
-      'ai-git-submit-parameters'?: unknown;
-      'after-update-commands'?: unknown;
+      "ssh-host"?: unknown;
+      "ai-git-submit-parameters"?: unknown;
+      "after-update-commands"?: unknown;
     };
     const { path } = repoRecord;
-    if (typeof path !== 'string' || path.trim() === '') {
+    if (typeof path !== "string" || path.trim() === "") {
       throw new ConfigError(`repos[${i}].path must be a non-empty string.`);
     }
 
     const environment = parseEnvironment(repoRecord.environment, i);
-    const sshHost = parseSshHost(repoRecord['ssh-host'], environment, i);
+    const sshHost = parseSshHost(repoRecord["ssh-host"], environment, i);
     const aiGitSubmitParameters = parseAiGitSubmitParameters(
-      repoRecord['ai-git-submit-parameters'],
+      repoRecord["ai-git-submit-parameters"],
       i,
     );
-    const afterUpdateCommands = parseAfterUpdateCommands(repoRecord['after-update-commands'], i);
+    const afterUpdateCommands = parseAfterUpdateCommands(repoRecord["after-update-commands"], i);
     const trimmedPath = path.trim();
-    const resolvedPath = environment === 'ssh' ? trimmedPath : expandHome(trimmedPath, home);
+    const resolvedPath = environment === "ssh" ? trimmedPath : expandHome(trimmedPath, home);
     const name = parseName(repoRecord.name, resolvedPath, i);
 
     const entry: RepoEntry = {

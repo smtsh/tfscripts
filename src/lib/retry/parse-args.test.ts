@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import { parseArgs } from './parse-args.js';
+import { describe, expect, it } from "vitest";
+import { parseArgs } from "./parse-args.js";
 
-describe('parseArgs', () => {
-  it('starts with no values when no arguments are given', () => {
+describe("parseArgs", () => {
+  it("starts with no values when no arguments are given", () => {
     expect(parseArgs([])).toEqual({
       ok: true,
-      command: 'retry',
+      command: "retry",
       noInput: false,
       shellCommand: undefined,
       times: undefined,
@@ -13,24 +13,24 @@ describe('parseArgs', () => {
     });
   });
 
-  it('parses help, -h, and --help', () => {
-    expect(parseArgs(['help'])).toEqual({ ok: true, command: 'help' });
-    expect(parseArgs(['-h'])).toEqual({ ok: true, command: 'help' });
-    expect(parseArgs(['--help'])).toEqual({ ok: true, command: 'help' });
+  it("parses help, -h, and --help", () => {
+    expect(parseArgs(["help"])).toEqual({ ok: true, command: "help" });
+    expect(parseArgs(["-h"])).toEqual({ ok: true, command: "help" });
+    expect(parseArgs(["--help"])).toEqual({ ok: true, command: "help" });
   });
 
-  it('parses flags including partial sets and --no-input', () => {
-    expect(parseArgs(['--command', 'echo ok', '--times', '3', '--interval', '1'])).toEqual({
+  it("parses flags including partial sets and --no-input", () => {
+    expect(parseArgs(["--command", "echo ok", "--times", "3", "--interval", "1"])).toEqual({
       ok: true,
-      command: 'retry',
+      command: "retry",
       noInput: false,
-      shellCommand: 'echo ok',
+      shellCommand: "echo ok",
       times: 3,
       intervalSeconds: 1,
     });
-    expect(parseArgs(['--times', '5', '--no-input'])).toEqual({
+    expect(parseArgs(["--times", "5", "--no-input"])).toEqual({
       ok: true,
-      command: 'retry',
+      command: "retry",
       noInput: true,
       shellCommand: undefined,
       times: 5,
@@ -38,38 +38,38 @@ describe('parseArgs', () => {
     });
   });
 
-  it('rejects invalid flag values', () => {
-    expect(parseArgs(['--times', '0'])).toEqual({
+  it("rejects invalid flag values", () => {
+    expect(parseArgs(["--times", "0"])).toEqual({
       ok: false,
-      reason: 'invalid',
-      message: '--times must be an integer of at least 1.',
+      reason: "invalid",
+      message: "--times must be an integer of at least 1.",
     });
-    expect(parseArgs(['--interval', '1.5'])).toEqual({
+    expect(parseArgs(["--interval", "1.5"])).toEqual({
       ok: false,
-      reason: 'invalid',
-      message: '--interval must be an integer of at least 0.',
+      reason: "invalid",
+      message: "--interval must be an integer of at least 0.",
     });
-    expect(parseArgs(['--command'])).toEqual({
+    expect(parseArgs(["--command"])).toEqual({
       ok: false,
-      reason: 'invalid',
-      message: '--command requires a value.',
+      reason: "invalid",
+      message: "--command requires a value.",
     });
   });
 
-  it('rejects unknown options and positional args', () => {
-    expect(parseArgs(['echo'])).toEqual({
+  it("rejects unknown options and positional args", () => {
+    expect(parseArgs(["echo"])).toEqual({
       ok: false,
-      reason: 'usage',
+      reason: "usage",
       message: 'Unexpected arguments. Run "retry help" for usage.',
     });
-    expect(parseArgs(['--foo'])).toEqual({
+    expect(parseArgs(["--foo"])).toEqual({
       ok: false,
-      reason: 'usage',
+      reason: "usage",
       message: 'Unknown option "--foo". Run "retry help" for usage.',
     });
-    expect(parseArgs(['help', 'extra'])).toEqual({
+    expect(parseArgs(["help", "extra"])).toEqual({
       ok: false,
-      reason: 'usage',
+      reason: "usage",
       message: 'Unexpected arguments. Run "retry help" for usage.',
     });
   });

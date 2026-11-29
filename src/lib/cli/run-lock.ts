@@ -1,15 +1,15 @@
-import { closeSync, mkdirSync, openSync, readFileSync, unlinkSync, writeSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { homedir } from 'node:os';
+import { closeSync, mkdirSync, openSync, readFileSync, unlinkSync, writeSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { homedir } from "node:os";
 
 export function defaultRunLockPath(home: string = homedir()): string {
-  return join(home, '.tfscripts', 'run.lock');
+  return join(home, ".tfscripts", "run.lock");
 }
 
 export class RunLockError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = 'RunLockError';
+    this.name = "RunLockError";
   }
 }
 
@@ -30,7 +30,7 @@ export interface AcquireRunLockDeps {
 }
 
 function isErrnoCode(error: unknown, code: string): boolean {
-  return Boolean(error && typeof error === 'object' && 'code' in error && error.code === code);
+  return Boolean(error && typeof error === "object" && "code" in error && error.code === code);
 }
 
 function defaultIsAlive(pid: number): boolean {
@@ -46,7 +46,7 @@ function defaultRemoveFile(path: string): void {
   try {
     unlinkSync(path);
   } catch (error) {
-    if (isErrnoCode(error, 'ENOENT')) {
+    if (isErrnoCode(error, "ENOENT")) {
       return;
     }
     throw error;
@@ -65,7 +65,7 @@ function parseLockPid(raw: string): number | undefined {
 function tryCreateLock(
   lockPath: string,
   pid: number,
-  deps: Required<Pick<AcquireRunLockDeps, 'openExclusive' | 'writeFd' | 'closeFd'>>,
+  deps: Required<Pick<AcquireRunLockDeps, "openExclusive" | "writeFd" | "closeFd">>,
 ): void {
   const fd = deps.openExclusive(lockPath);
   try {
@@ -78,7 +78,7 @@ function tryCreateLock(
 function throwHeld(holderPid?: number): never {
   const message =
     holderPid === undefined
-      ? 'Another tfscripts command is already running.'
+      ? "Another tfscripts command is already running."
       : `Another tfscripts command is already running (pid ${holderPid}).`;
   throw new RunLockError(message);
 }
@@ -91,10 +91,10 @@ export function acquireRunLock(deps: AcquireRunLockDeps = {}): RunLockHandle {
   const lockPath = deps.lockPath ?? defaultRunLockPath();
   const pid = deps.pid ?? process.pid;
   const mkdir = deps.mkdir ?? ((path, options) => mkdirSync(path, options));
-  const openExclusive = deps.openExclusive ?? ((path) => openSync(path, 'wx'));
+  const openExclusive = deps.openExclusive ?? ((path) => openSync(path, "wx"));
   const writeFd = deps.writeFd ?? ((fd, data) => writeSync(fd, data));
   const closeFd = deps.closeFd ?? ((fd) => closeSync(fd));
-  const readFile = deps.readFile ?? ((path) => readFileSync(path, 'utf8'));
+  const readFile = deps.readFile ?? ((path) => readFileSync(path, "utf8"));
   const removeFile = deps.removeFile ?? defaultRemoveFile;
   const isAlive = deps.isAlive ?? defaultIsAlive;
 
@@ -106,7 +106,7 @@ export function acquireRunLock(deps: AcquireRunLockDeps = {}): RunLockHandle {
     try {
       return parseLockPid(readFile(lockPath));
     } catch (error) {
-      if (isErrnoCode(error, 'ENOENT')) {
+      if (isErrnoCode(error, "ENOENT")) {
         return undefined;
       }
       throw error;
@@ -117,7 +117,7 @@ export function acquireRunLock(deps: AcquireRunLockDeps = {}): RunLockHandle {
     try {
       create();
     } catch (error) {
-      if (!isErrnoCode(error, 'EEXIST')) {
+      if (!isErrnoCode(error, "EEXIST")) {
         throw error;
       }
       const holderPid = readHolderPid();
@@ -131,7 +131,7 @@ export function acquireRunLock(deps: AcquireRunLockDeps = {}): RunLockHandle {
   try {
     create();
   } catch (error) {
-    if (!isErrnoCode(error, 'EEXIST')) {
+    if (!isErrnoCode(error, "EEXIST")) {
       throw error;
     }
 
