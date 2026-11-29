@@ -1,5 +1,5 @@
-import { spawn, type ChildProcess } from 'node:child_process';
-import { constants } from 'node:os';
+import { spawn, type ChildProcess } from "node:child_process";
+import { constants } from "node:os";
 
 export interface RetryNotice {
   attempt: number;
@@ -39,9 +39,9 @@ export function formatRetryNotice(info: RetryNotice): string {
 }
 
 interface ShellChild {
-  once(event: 'error', listener: (error: Error) => void): void;
+  once(event: "error", listener: (error: Error) => void): void;
   once(
-    event: 'close',
+    event: "close",
     listener: (code: number | null, signal: NodeJS.Signals | null) => void,
   ): void;
 }
@@ -49,7 +49,7 @@ interface ShellChild {
 export type ShellSpawn = (
   command: string,
   args: readonly string[],
-  options: { stdio: 'inherit' },
+  options: { stdio: "inherit" },
 ) => ShellChild;
 
 function exitCodeFromClose(code: number | null, signal: NodeJS.Signals | null): number {
@@ -58,7 +58,7 @@ function exitCodeFromClose(code: number | null, signal: NodeJS.Signals | null): 
   }
   if (signal !== null) {
     const signalNumber = constants.signals[signal];
-    if (typeof signalNumber === 'number') {
+    if (typeof signalNumber === "number") {
       return 128 + signalNumber;
     }
   }
@@ -68,7 +68,7 @@ function exitCodeFromClose(code: number | null, signal: NodeJS.Signals | null): 
 export function defaultShellSpawn(
   command: string,
   args: readonly string[],
-  options: { stdio: 'inherit' },
+  options: { stdio: "inherit" },
 ): ChildProcess {
   return spawn(command, [...args], options);
 }
@@ -78,7 +78,7 @@ export function runShellCommand(
   spawnFn: ShellSpawn = defaultShellSpawn,
 ): Promise<number> {
   return new Promise((resolve) => {
-    const child = spawnFn('sh', ['-c', command], { stdio: 'inherit' });
+    const child = spawnFn("sh", ["-c", command], { stdio: "inherit" });
     let settled = false;
     const finish = (code: number) => {
       if (settled) {
@@ -88,10 +88,10 @@ export function runShellCommand(
       resolve(code);
     };
 
-    child.once('error', () => {
+    child.once("error", () => {
       finish(1);
     });
-    child.once('close', (code, signal) => {
+    child.once("close", (code, signal) => {
       finish(exitCodeFromClose(code, signal));
     });
   });

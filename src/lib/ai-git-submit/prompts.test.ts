@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
-import { applySubmitDefaults, formatSubmitInvocation, promptSubmitOptions } from './prompts.js';
+import { describe, expect, it, vi } from "vitest";
+import { applySubmitDefaults, formatSubmitInvocation, promptSubmitOptions } from "./prompts.js";
 
-describe('promptSubmitOptions', () => {
-  it('asks add, push, then protect-main with their defaults', async () => {
+describe("promptSubmitOptions", () => {
+  it("asks add, push, then protect-main with their defaults", async () => {
     const askAdd = vi.fn().mockResolvedValue(false);
     const askPush = vi.fn().mockResolvedValue(false);
     const askProtectMain = vi.fn().mockResolvedValue(true);
@@ -12,31 +12,31 @@ describe('promptSubmitOptions', () => {
     expect(askAdd).toHaveBeenCalledWith({
       message: 'Run "git add ." before generating the commit message?',
       choices: [
-        { name: 'Yes', value: true },
-        { name: 'No', value: false },
+        { name: "Yes", value: true },
+        { name: "No", value: false },
       ],
       default: false,
     });
     expect(askPush).toHaveBeenCalledWith({
       message: 'Run "git push" after a successful commit?',
       choices: [
-        { name: 'Yes', value: true },
-        { name: 'No', value: false },
+        { name: "Yes", value: true },
+        { name: "No", value: false },
       ],
       default: false,
     });
     expect(askProtectMain).toHaveBeenCalledWith({
-      message: 'Protect main/master by committing on a new feature branch?',
+      message: "Protect main/master by committing on a new feature branch?",
       choices: [
-        { name: 'Yes', value: true },
-        { name: 'No', value: false },
+        { name: "Yes", value: true },
+        { name: "No", value: false },
       ],
       default: true,
     });
     expect(result).toEqual({ add: false, push: false, protectMain: true });
   });
 
-  it('skips prompts for values already supplied by flags', async () => {
+  it("skips prompts for values already supplied by flags", async () => {
     const askAdd = vi.fn();
     const askPush = vi.fn().mockResolvedValue(true);
     const askProtectMain = vi.fn();
@@ -53,8 +53,8 @@ describe('promptSubmitOptions', () => {
   });
 });
 
-describe('applySubmitDefaults', () => {
-  it('fills omitted flags with no/no/yes', () => {
+describe("applySubmitDefaults", () => {
+  it("fills omitted flags with no/no/yes", () => {
     expect(applySubmitDefaults({})).toEqual({ add: false, push: false, protectMain: true });
     expect(applySubmitDefaults({ add: true })).toEqual({
       add: true,
@@ -69,10 +69,10 @@ describe('applySubmitDefaults', () => {
   });
 });
 
-describe('formatSubmitInvocation', () => {
-  it('prints a non-interactive equivalent command line', () => {
+describe("formatSubmitInvocation", () => {
+  it("prints a non-interactive equivalent command line", () => {
     expect(formatSubmitInvocation({ add: true, push: false, protectMain: true })).toBe(
-      'ai-git-submit --add yes --push no --protect-main yes',
+      "ai-git-submit --add yes --push no --protect-main yes",
     );
   });
 });

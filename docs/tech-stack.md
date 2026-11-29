@@ -17,11 +17,11 @@ Compile with `tsc` (`tsconfig.json`: `rootDir` `src`, `outDir` `dist`). Test fil
 
 ## Tooling
 
-| Concern     | Tool                                |
-| ----------- | ----------------------------------- |
-| Test runner | Vitest (`vitest.config.ts`)         |
-| Lint        | oxlint via `@mengtaoxin/oxc-config` |
-| Format      | oxfmt via `@mengtaoxin/oxc-config`  |
-| Types       | `typescript`, `@types/node`         |
+| Concern     | Tool                           |
+| ----------- | ------------------------------ |
+| Test runner | Vitest (`vitest.config.ts`)    |
+| Lint        | oxlint via `@smtsh/oxc-config` |
+| Format      | oxfmt via `@smtsh/oxc-config`  |
+| Types       | `typescript`, `@types/node`    |
 
 Shared libraries (`cli/`, `git/`, `retry-policy/`) are listed under [file-structure.md](file-structure.md).

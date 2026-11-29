@@ -1,6 +1,6 @@
-import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { homedir } from 'node:os';
+import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { homedir } from "node:os";
 
 export interface KeepAwakeState {
   pid: number;
@@ -11,7 +11,7 @@ export interface KeepAwakeState {
 }
 
 export function defaultStatePath(home: string = homedir()): string {
-  return join(home, '.tfscripts', 'keep-awake', 'status.json');
+  return join(home, ".tfscripts", "keep-awake", "status.json");
 }
 
 function isProcessAlive(pid: number): boolean {
@@ -24,16 +24,16 @@ function isProcessAlive(pid: number): boolean {
 }
 
 function isKeepAwakeState(value: unknown): value is KeepAwakeState {
-  if (value === null || typeof value !== 'object') {
+  if (value === null || typeof value !== "object") {
     return false;
   }
   const record = value as Record<string, unknown>;
   return (
-    typeof record.pid === 'number' &&
-    typeof record.hours === 'number' &&
-    typeof record.screen === 'boolean' &&
-    typeof record.startedAt === 'string' &&
-    typeof record.endsAt === 'string'
+    typeof record.pid === "number" &&
+    typeof record.hours === "number" &&
+    typeof record.screen === "boolean" &&
+    typeof record.startedAt === "string" &&
+    typeof record.endsAt === "string"
   );
 }
 
@@ -47,7 +47,7 @@ export interface ReadActiveKeepAwakeStateDeps {
 export function readActiveKeepAwakeState(
   deps: ReadActiveKeepAwakeStateDeps,
 ): KeepAwakeState | null {
-  const readFile = deps.readFile ?? ((path) => readFileSync(path, 'utf8'));
+  const readFile = deps.readFile ?? ((path) => readFileSync(path, "utf8"));
   const isAlive = deps.isAlive ?? isProcessAlive;
   const removeFile =
     deps.removeFile ??
@@ -55,7 +55,7 @@ export function readActiveKeepAwakeState(
       try {
         unlinkSync(path);
       } catch (error) {
-        if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+        if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
           return;
         }
         throw error;
@@ -66,7 +66,7 @@ export function readActiveKeepAwakeState(
   try {
     raw = readFile(deps.statePath);
   } catch (error) {
-    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+    if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
       return null;
     }
     throw error;
@@ -97,7 +97,7 @@ export interface WriteKeepAwakeStateDeps {
   statePath: string;
   state: KeepAwakeState;
   mkdir?: (path: string, options: { recursive: boolean }) => void;
-  writeFile?: (path: string, data: string, encoding: 'utf8') => void;
+  writeFile?: (path: string, data: string, encoding: "utf8") => void;
 }
 
 export function writeKeepAwakeState(deps: WriteKeepAwakeStateDeps): void {
@@ -106,7 +106,7 @@ export function writeKeepAwakeState(deps: WriteKeepAwakeStateDeps): void {
     deps.writeFile ?? ((path, data, encoding) => writeFileSync(path, data, encoding));
 
   mkdir(dirname(deps.statePath), { recursive: true });
-  writeFile(deps.statePath, `${JSON.stringify(deps.state, null, 2)}\n`, 'utf8');
+  writeFile(deps.statePath, `${JSON.stringify(deps.state, null, 2)}\n`, "utf8");
 }
 
 export interface ClearKeepAwakeStateDeps {
@@ -121,7 +121,7 @@ export function clearKeepAwakeState(deps: ClearKeepAwakeStateDeps): void {
       try {
         unlinkSync(path);
       } catch (error) {
-        if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+        if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
           return;
         }
         throw error;

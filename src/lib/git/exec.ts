@@ -1,5 +1,5 @@
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
@@ -29,7 +29,7 @@ export const defaultExecFile: ExecFileFn = async (file, args, options) =>
   execFileAsync(file, [...args], {
     cwd: options?.cwd,
     maxBuffer: options?.maxBuffer ?? 10 * 1024 * 1024,
-    encoding: 'utf8',
+    encoding: "utf8",
     env: options?.env,
   });
 
@@ -51,7 +51,7 @@ export const defaultExecFileWithStdin: ExecFileWithStdinFn = (file, args, stdin,
     child.stdin?.end();
   });
 
-export function withGitDefaults(deps: GitDeps = {}): Required<Pick<GitDeps, 'execFile'>> & GitDeps {
+export function withGitDefaults(deps: GitDeps = {}): Required<Pick<GitDeps, "execFile">> & GitDeps {
   return {
     ...deps,
     execFile: deps.execFile ?? defaultExecFile,
@@ -64,5 +64,5 @@ export async function execGit(
   args: readonly string[],
 ): Promise<{ stdout: string; stderr: string }> {
   const resolved = withGitDefaults(deps);
-  return resolved.execFile('git', args, { cwd: resolved.cwd });
+  return resolved.execFile("git", args, { cwd: resolved.cwd });
 }

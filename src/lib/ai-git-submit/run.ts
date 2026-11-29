@@ -1,6 +1,6 @@
-import type { AiGitSubmitConfig } from './config.js';
-import { resolveConfig } from './config.js';
-import { createRandomAlphanumeric, formatFeatureBranchName } from './feature-branch-name.js';
+import type { AiGitSubmitConfig } from "./config.js";
+import { resolveConfig } from "./config.js";
+import { createRandomAlphanumeric, formatFeatureBranchName } from "./feature-branch-name.js";
 import {
   getBranchName,
   getRepoName,
@@ -12,12 +12,12 @@ import {
   gitPush,
   resolveRepoRoot,
   type GitDeps,
-} from './git.js';
-import { generateCommitMessage, type GenerateCommitMessageDeps } from './llm.js';
-import { withExponentialBackoff } from '../retry-policy/backoff.js';
-import { isNetworkError } from '../retry-policy/network-error.js';
+} from "./git.js";
+import { generateCommitMessage, type GenerateCommitMessageDeps } from "./llm.js";
+import { withExponentialBackoff } from "../retry-policy/backoff.js";
+import { isNetworkError } from "../retry-policy/network-error.js";
 
-const PROTECTED_BRANCHES = new Set(['main', 'master']);
+const PROTECTED_BRANCHES = new Set(["main", "master"]);
 
 export interface SubmitOptions {
   add: boolean;
@@ -71,7 +71,7 @@ export async function runSubmit(
   }
 
   if (options.add) {
-    log('Running git add . ...');
+    log("Running git add . ...");
     try {
       await gitAddAll(git);
     } catch (err) {
@@ -110,8 +110,8 @@ export async function runSubmit(
     createdProtectBranch = true;
   }
 
-  if (stagedDiff.trim() === '') {
-    error('No staged changes to commit.');
+  if (stagedDiff.trim() === "") {
+    error("No staged changes to commit.");
     return { exitCode: 1 };
   }
 
@@ -122,7 +122,7 @@ export async function runSubmit(
     stagedDiff,
   };
 
-  log('Generating commit message...');
+  log("Generating commit message...");
   let commitMessage: string;
   try {
     commitMessage = await withExponentialBackoff(() => generateFn(context, config, deps.llm), {
@@ -139,21 +139,21 @@ export async function runSubmit(
     return { exitCode: 1 };
   }
 
-  log('');
-  log('Commit message:');
+  log("");
+  log("Commit message:");
   log(commitMessage);
-  log('');
+  log("");
 
   try {
     await gitCommitWithMessage(commitMessage, git);
-    log('Commit created.');
+    log("Commit created.");
   } catch (err) {
     error(`git commit failed: ${err instanceof Error ? err.message : String(err)}`);
     return { exitCode: 1 };
   }
 
   if (options.push) {
-    log('Pushing...');
+    log("Pushing...");
     try {
       await withExponentialBackoff(
         () => gitPush(git, createdProtectBranch ? { setUpstream: true } : {}),
@@ -167,7 +167,7 @@ export async function runSubmit(
           },
         },
       );
-      log('Push succeeded.');
+      log("Push succeeded.");
     } catch (err) {
       error(`git push failed: ${err instanceof Error ? err.message : String(err)}`);
       return { exitCode: 1 };

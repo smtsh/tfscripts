@@ -1,5 +1,5 @@
-import { isHelpToken } from '../../cli/help-args.js';
-import { flattenSubmitParameterFragments, parseSubmitFlags } from '../../submit-options/flags.js';
+import { isHelpToken } from "../../cli/help-args.js";
+import { flattenSubmitParameterFragments, parseSubmitFlags } from "../../submit-options/flags.js";
 
 export type ParsedSubmitParameters =
   | {
@@ -14,7 +14,7 @@ export function flattenAiGitSubmitParameters(parameters: readonly string[] | und
   return flattenSubmitParameterFragments(parameters);
 }
 
-const USAGE_HINT = 'repos submit --help';
+const USAGE_HINT = "repos submit --help";
 
 export function parseSubmitParameters(
   parameters: readonly string[] | undefined,
@@ -37,7 +37,7 @@ export function parseSubmitParameters(
     };
   }
 
-  if (first !== undefined && !first.startsWith('-')) {
+  if (first !== undefined && !first.startsWith("-")) {
     return {
       ok: false,
       message: `Unexpected token "${first}" in ai-git-submit-parameters. Run "${USAGE_HINT}" for usage.`,

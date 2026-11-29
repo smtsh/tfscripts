@@ -1,35 +1,35 @@
-import type { CheckOneResult } from '../ops/check-one.js';
-import type { RepoEntry } from '../infra/config.js';
-import type { SyncOneResult, SyncStatus } from '../ops/sync-one.js';
+import type { CheckOneResult } from "../ops/check-one.js";
+import type { RepoEntry } from "../infra/config.js";
+import type { SyncOneResult, SyncStatus } from "../ops/sync-one.js";
 
-const HEADER_REPO = 'REPO';
-const HEADER_PATH = 'PATH';
-const HEADER_BRANCH = 'BRANCH';
-const HEADER_STATUS = 'STATUS';
-const HEADER_AFTER_UPDATE = 'AFTER UPDATE';
-const HEADER_REMOTE = 'REMOTE';
-const HEADER_LOCAL_AHEAD = 'LOCAL AHEAD';
-const HEADER_DIRTY_LINES = 'DIRTY LINES';
-const COLUMN_GAP = '  ';
+const HEADER_REPO = "REPO";
+const HEADER_PATH = "PATH";
+const HEADER_BRANCH = "BRANCH";
+const HEADER_STATUS = "STATUS";
+const HEADER_AFTER_UPDATE = "AFTER UPDATE";
+const HEADER_REMOTE = "REMOTE";
+const HEADER_LOCAL_AHEAD = "LOCAL AHEAD";
+const HEADER_DIRTY_LINES = "DIRTY LINES";
+const COLUMN_GAP = "  ";
 
 export function statusLabel(status: SyncStatus): string {
   switch (status) {
-    case 'up-to-date':
-      return '✓ up to date';
-    case 'updated':
-      return '↑ updated';
-    case 'failed':
-      return '✗ failed';
+    case "up-to-date":
+      return "✓ up to date";
+    case "updated":
+      return "↑ updated";
+    case "failed":
+      return "✗ failed";
   }
 }
 
 function branchText(result: { readonly branch: string }): string {
-  return result.branch || '-';
+  return result.branch || "-";
 }
 
 function statusText(result: SyncOneResult): string {
   const label = statusLabel(result.status);
-  if (result.status === 'failed' && result.reason) {
+  if (result.status === "failed" && result.reason) {
     return `${label}: ${result.reason}`;
   }
   return label;
@@ -38,16 +38,16 @@ function statusText(result: SyncOneResult): string {
 function afterUpdateText(result: SyncOneResult): string {
   const outcome = result.afterUpdate;
   if (outcome === undefined) {
-    return '-';
+    return "-";
   }
-  if (outcome.kind === 'success') {
-    return 'success';
+  if (outcome.kind === "success") {
+    return "success";
   }
   return `failed: ${outcome.shortMessage} (log: ${outcome.logPath})`;
 }
 
 function pad(value: string, width: number): string {
-  return value.padEnd(width, ' ');
+  return value.padEnd(width, " ");
 }
 
 export interface FormatResultTableOptions {
@@ -95,7 +95,7 @@ export function formatProgressLine(completed: number, total: number): string {
 }
 
 function countOrDash(value: number): string {
-  return value === 0 ? '-' : String(value);
+  return value === 0 ? "-" : String(value);
 }
 
 function commitCountHeader(days: number): string {
@@ -103,7 +103,7 @@ function commitCountHeader(days: number): string {
 }
 
 function commitCountText(value: number | null | undefined): string {
-  return value === null || value === undefined ? '-' : String(value);
+  return value === null || value === undefined ? "-" : String(value);
 }
 
 export function formatListTable(repos: readonly RepoEntry[]): string[] {
@@ -135,7 +135,7 @@ export function formatCheckTable(
   for (const result of results) {
     nameWidth = Math.max(nameWidth, result.name.length);
     branchWidth = Math.max(branchWidth, branchText(result).length);
-    if (result.status === 'ok') {
+    if (result.status === "ok") {
       remoteWidth = Math.max(remoteWidth, countOrDash(result.remoteBehind).length);
       aheadWidth = Math.max(aheadWidth, countOrDash(result.localAhead).length);
       dirtyWidth = Math.max(dirtyWidth, countOrDash(result.dirtyLines).length);
@@ -155,8 +155,8 @@ export function formatCheckTable(
   ].join(COLUMN_GAP);
 
   const rows = results.map((result) => {
-    if (result.status === 'failed') {
-      const reason = result.reason ? `: ${result.reason}` : '';
+    if (result.status === "failed") {
+      const reason = result.reason ? `: ${result.reason}` : "";
       return [
         pad(result.name, nameWidth),
         pad(branchText(result), branchWidth),
@@ -182,9 +182,9 @@ export function formatSummary(results: readonly SyncOneResult[]): string {
   let updated = 0;
   let failed = 0;
   for (const result of results) {
-    if (result.status === 'up-to-date') {
+    if (result.status === "up-to-date") {
       upToDate += 1;
-    } else if (result.status === 'updated') {
+    } else if (result.status === "updated") {
       updated += 1;
     } else {
       failed += 1;

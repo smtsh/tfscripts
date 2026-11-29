@@ -1,4 +1,4 @@
-export const COMPLETION_TOKEN = '__complete';
+export const COMPLETION_TOKEN = "__complete";
 
 export type ParseCompletionSuccess = { ok: true; words: readonly string[] };
 export type ParseCompletionFailure = { ok: false };
@@ -9,7 +9,7 @@ export type ParseCompletionResult = ParseCompletionSuccess | ParseCompletionFail
  * Words are tokens after the command, including the current (possibly empty) word.
  */
 export function parseCompletionArgv(argv: readonly string[]): ParseCompletionResult {
-  if (argv[0] !== COMPLETION_TOKEN || argv[1] !== '--') {
+  if (argv[0] !== COMPLETION_TOKEN || argv[1] !== "--") {
     return { ok: false };
   }
   return { ok: true, words: argv.slice(2) };
@@ -20,7 +20,7 @@ export function isCompletionArgv(argv: readonly string[]): boolean {
 }
 
 export function filterByPrefix(candidates: readonly string[], prefix: string): readonly string[] {
-  if (prefix === '') {
+  if (prefix === "") {
     return [...candidates];
   }
   return candidates.filter((candidate) => candidate.startsWith(prefix));
@@ -34,5 +34,5 @@ export function writeCompletionCandidates(
   if (candidates.length === 0) {
     return;
   }
-  write(candidates.join('\n'));
+  write(candidates.join("\n"));
 }

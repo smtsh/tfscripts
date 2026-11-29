@@ -1,9 +1,9 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { homedir } from 'node:os';
-import type { RepoEntry } from './config.js';
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { homedir } from "node:os";
+import type { RepoEntry } from "./config.js";
 
-export const LAST_REMOTE_OPERATION_TIME_KEY = 'last-remote-operation-time';
+export const LAST_REMOTE_OPERATION_TIME_KEY = "last-remote-operation-time";
 
 export interface RepoRemoteState {
   readonly [LAST_REMOTE_OPERATION_TIME_KEY]: string;
@@ -12,22 +12,22 @@ export interface RepoRemoteState {
 export type ReposState = Readonly<Record<string, RepoRemoteState>>;
 
 export function defaultStatePath(home: string = homedir()): string {
-  return join(home, '.tfscripts', 'repos', 'state.json');
+  return join(home, ".tfscripts", "repos", "state.json");
 }
 
 export function repoStateKey(entry: RepoEntry): string {
-  if (entry.environment === 'ssh' && entry.sshHost !== undefined) {
+  if (entry.environment === "ssh" && entry.sshHost !== undefined) {
     return `${entry.sshHost}:${entry.path}`;
   }
   return entry.path;
 }
 
 function isRepoRemoteState(value: unknown): value is RepoRemoteState {
-  if (value === null || typeof value !== 'object') {
+  if (value === null || typeof value !== "object") {
     return false;
   }
   const record = value as Record<string, unknown>;
-  return typeof record[LAST_REMOTE_OPERATION_TIME_KEY] === 'string';
+  return typeof record[LAST_REMOTE_OPERATION_TIME_KEY] === "string";
 }
 
 export interface ReadReposStateDeps {
@@ -36,13 +36,13 @@ export interface ReadReposStateDeps {
 }
 
 export function readReposState(deps: ReadReposStateDeps): ReposState {
-  const readFile = deps.readFile ?? ((path) => readFileSync(path, 'utf8'));
+  const readFile = deps.readFile ?? ((path) => readFileSync(path, "utf8"));
 
   let raw: string;
   try {
     raw = readFile(deps.statePath);
   } catch (error) {
-    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+    if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
       return {};
     }
     throw error;
@@ -55,7 +55,7 @@ export function readReposState(deps: ReadReposStateDeps): ReposState {
     return {};
   }
 
-  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
     return {};
   }
 
@@ -72,7 +72,7 @@ export interface WriteReposStateDeps {
   statePath: string;
   state: ReposState;
   mkdir?: (path: string, options: { recursive: boolean }) => void;
-  writeFile?: (path: string, data: string, encoding: 'utf8') => void;
+  writeFile?: (path: string, data: string, encoding: "utf8") => void;
 }
 
 export function writeReposState(deps: WriteReposStateDeps): void {
@@ -81,7 +81,7 @@ export function writeReposState(deps: WriteReposStateDeps): void {
     deps.writeFile ?? ((path, data, encoding) => writeFileSync(path, data, encoding));
 
   mkdir(dirname(deps.statePath), { recursive: true });
-  writeFile(deps.statePath, `${JSON.stringify(deps.state, null, 2)}\n`, 'utf8');
+  writeFile(deps.statePath, `${JSON.stringify(deps.state, null, 2)}\n`, "utf8");
 }
 
 export function getLastRemoteOperationTime(state: ReposState, key: string): string | undefined {
@@ -94,7 +94,7 @@ export interface SetLastRemoteOperationTimeDeps {
   isoTime: string;
   readFile?: (path: string) => string;
   mkdir?: (path: string, options: { recursive: boolean }) => void;
-  writeFile?: (path: string, data: string, encoding: 'utf8') => void;
+  writeFile?: (path: string, data: string, encoding: "utf8") => void;
 }
 
 export function setLastRemoteOperationTime(deps: SetLastRemoteOperationTimeDeps): void {

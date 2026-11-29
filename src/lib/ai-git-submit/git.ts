@@ -1,12 +1,12 @@
-import { basename } from 'node:path';
-import { getBranchNameOrEmpty } from '../git/branch.js';
+import { basename } from "node:path";
+import { getBranchNameOrEmpty } from "../git/branch.js";
 import {
   defaultExecFileWithStdin,
   execGit,
   type ExecFileFn,
   type ExecFileWithStdinFn,
   type GitDeps,
-} from '../git/exec.js';
+} from "../git/exec.js";
 
 export type { ExecFileFn, ExecFileWithStdinFn, GitDeps };
 
@@ -19,10 +19,10 @@ export async function getBranchName(deps: GitDeps = defaultDeps): Promise<string
 
 export async function resolveRepoRoot(deps: GitDeps = defaultDeps): Promise<string> {
   try {
-    const { stdout } = await execGit(deps, ['rev-parse', '--show-toplevel']);
+    const { stdout } = await execGit(deps, ["rev-parse", "--show-toplevel"]);
     return stdout.trim();
   } catch {
-    throw new Error('Not a git repository (or any of the parent directories).');
+    throw new Error("Not a git repository (or any of the parent directories).");
   }
 }
 
@@ -31,16 +31,16 @@ export function getRepoName(repoRoot: string): string {
 }
 
 export async function gitAddAll(deps: GitDeps = defaultDeps): Promise<void> {
-  await execGit(deps, ['add', '.']);
+  await execGit(deps, ["add", "."]);
 }
 
 export async function getStagedDiff(deps: GitDeps = defaultDeps): Promise<string> {
-  const { stdout } = await execGit(deps, ['diff', '--cached']);
+  const { stdout } = await execGit(deps, ["diff", "--cached"]);
   return stdout;
 }
 
 export async function getStagedStat(deps: GitDeps = defaultDeps): Promise<string> {
-  const { stdout } = await execGit(deps, ['diff', '--cached', '--stat']);
+  const { stdout } = await execGit(deps, ["diff", "--cached", "--stat"]);
   return stdout;
 }
 
@@ -48,7 +48,7 @@ export async function gitCheckoutNewBranch(
   branchName: string,
   deps: GitDeps = defaultDeps,
 ): Promise<void> {
-  await execGit(deps, ['checkout', '-b', branchName]);
+  await execGit(deps, ["checkout", "-b", branchName]);
 }
 
 export async function gitCommitWithMessage(
@@ -56,7 +56,7 @@ export async function gitCommitWithMessage(
   deps: GitDeps = defaultDeps,
 ): Promise<void> {
   const execWithStdin = deps.execFileWithStdin ?? defaultExecFileWithStdin;
-  await execWithStdin('git', ['commit', '-F', '-'], message, { cwd: deps.cwd });
+  await execWithStdin("git", ["commit", "-F", "-"], message, { cwd: deps.cwd });
 }
 
 export interface GitPushOptions {
@@ -68,8 +68,8 @@ export async function gitPush(
   options: GitPushOptions = {},
 ): Promise<void> {
   if (options.setUpstream) {
-    await execGit(deps, ['push', '-u', 'origin', 'HEAD']);
+    await execGit(deps, ["push", "-u", "origin", "HEAD"]);
     return;
   }
-  await execGit(deps, ['push']);
+  await execGit(deps, ["push"]);
 }

@@ -1,9 +1,9 @@
 const NETWORK_CODES = new Set([
-  'ENOTFOUND',
-  'ECONNRESET',
-  'ECONNREFUSED',
-  'ETIMEDOUT',
-  'EAI_AGAIN',
+  "ENOTFOUND",
+  "ECONNRESET",
+  "ECONNREFUSED",
+  "ETIMEDOUT",
+  "EAI_AGAIN",
 ]);
 
 const NETWORK_PATTERNS = [
@@ -25,7 +25,7 @@ const NETWORK_PATTERNS = [
 export function errorMessage(error: unknown): string {
   if (error instanceof Error) {
     const withStderr = error as Error & { stderr?: string };
-    const stderr = typeof withStderr.stderr === 'string' ? withStderr.stderr.trim() : '';
+    const stderr = typeof withStderr.stderr === "string" ? withStderr.stderr.trim() : "";
     if (stderr) {
       return stderr;
     }
@@ -35,7 +35,7 @@ export function errorMessage(error: unknown): string {
 }
 
 function hasNetworkCode(error: unknown): boolean {
-  if (!error || typeof error !== 'object' || !('code' in error)) {
+  if (!error || typeof error !== "object" || !("code" in error)) {
     return false;
   }
   return NETWORK_CODES.has(String((error as { code: unknown }).code));
@@ -47,7 +47,7 @@ function hasNetworkCode(error: unknown): boolean {
  */
 export function isNetworkError(error: unknown): boolean {
   const candidates: unknown[] = [error];
-  if (error && typeof error === 'object' && 'cause' in error) {
+  if (error && typeof error === "object" && "cause" in error) {
     candidates.push((error as { cause: unknown }).cause);
   }
 

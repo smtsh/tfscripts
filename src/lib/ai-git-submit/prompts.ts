@@ -1,4 +1,4 @@
-import { select } from '@inquirer/prompts';
+import { select } from "@inquirer/prompts";
 
 export const DEFAULT_ADD = false;
 export const DEFAULT_PUSH = false;
@@ -37,8 +37,8 @@ export async function promptSubmitOptions(
     add = await deps.askAdd({
       message: 'Run "git add ." before generating the commit message?',
       choices: [
-        { name: 'Yes', value: true },
-        { name: 'No', value: false },
+        { name: "Yes", value: true },
+        { name: "No", value: false },
       ],
       default: DEFAULT_ADD,
     });
@@ -49,8 +49,8 @@ export async function promptSubmitOptions(
     push = await deps.askPush({
       message: 'Run "git push" after a successful commit?',
       choices: [
-        { name: 'Yes', value: true },
-        { name: 'No', value: false },
+        { name: "Yes", value: true },
+        { name: "No", value: false },
       ],
       default: DEFAULT_PUSH,
     });
@@ -59,10 +59,10 @@ export async function promptSubmitOptions(
   let protectMain = presets.protectMain;
   if (protectMain === undefined) {
     protectMain = await deps.askProtectMain({
-      message: 'Protect main/master by committing on a new feature branch?',
+      message: "Protect main/master by committing on a new feature branch?",
       choices: [
-        { name: 'Yes', value: true },
-        { name: 'No', value: false },
+        { name: "Yes", value: true },
+        { name: "No", value: false },
       ],
       default: DEFAULT_PROTECT_MAIN,
     });
@@ -80,8 +80,8 @@ export function applySubmitDefaults(presets: PromptSubmitPresets): PromptedSubmi
 }
 
 export function formatSubmitInvocation(options: PromptedSubmitOptions): string {
-  const add = options.add ? 'yes' : 'no';
-  const push = options.push ? 'yes' : 'no';
-  const protectMain = options.protectMain ? 'yes' : 'no';
+  const add = options.add ? "yes" : "no";
+  const push = options.push ? "yes" : "no";
+  const protectMain = options.protectMain ? "yes" : "no";
   return `ai-git-submit --add ${add} --push ${push} --protect-main ${protectMain}`;
 }

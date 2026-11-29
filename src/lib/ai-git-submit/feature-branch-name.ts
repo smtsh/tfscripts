@@ -1,9 +1,9 @@
-import { randomBytes as defaultRandomBytes } from 'node:crypto';
+import { randomBytes as defaultRandomBytes } from "node:crypto";
 
-const ALPHANUMERIC = 'abcdefghijklmnopqrstuvwxyz0123456789';
+const ALPHANUMERIC = "abcdefghijklmnopqrstuvwxyz0123456789";
 
 function pad2(value: number): string {
-  return String(value).padStart(2, '0');
+  return String(value).padStart(2, "0");
 }
 
 /** Local-time `feature/yyyyMMdd-HHmmss-${randomStr}`. */
@@ -22,7 +22,7 @@ export function createRandomAlphanumeric(
   randomBytes: (size: number) => Buffer = defaultRandomBytes,
 ): string {
   const bytes = randomBytes(length);
-  let result = '';
+  let result = "";
   for (let i = 0; i < length; i += 1) {
     const byte = bytes[i] ?? 0;
     result += ALPHANUMERIC[byte % ALPHANUMERIC.length];

@@ -1,15 +1,15 @@
-import { describe, expect, it, vi } from 'vitest';
-import { runRepoSync } from './run.js';
-import type { SyncOneResult } from '../ops/sync-one.js';
+import { describe, expect, it, vi } from "vitest";
+import { runRepoSync } from "./run.js";
+import type { SyncOneResult } from "../ops/sync-one.js";
 
-describe('runRepoSync', () => {
-  it('rewrites progress in place, then prints ordered results and summary', async () => {
+describe("runRepoSync", () => {
+  it("rewrites progress in place, then prints ordered results and summary", async () => {
     const lines: string[] = [];
     const progressUpdates: string[] = [];
     const endProgress = vi.fn();
     const results: SyncOneResult[] = [
-      { name: 'repo-1', path: '/a', branch: 'main', status: 'up-to-date' },
-      { name: 'repo-2', path: '/b', branch: 'develop', status: 'updated' },
+      { name: "repo-1", path: "/a", branch: "main", status: "up-to-date" },
+      { name: "repo-2", path: "/b", branch: "develop", status: "updated" },
     ];
 
     let resolve1!: (value: SyncOneResult) => void;
@@ -24,12 +24,12 @@ describe('runRepoSync', () => {
     const exitPromise = runRepoSync({
       loadSettings: () => ({
         repos: [
-          { name: 'repo-1', path: '/a' },
-          { name: 'repo-2', path: '/b' },
+          { name: "repo-1", path: "/a" },
+          { name: "repo-2", path: "/b" },
         ],
         remoteOperationThrottlingSeconds: 10,
       }),
-      syncOne: async (entry) => (entry.name === 'repo-1' ? pending1 : pending2),
+      syncOne: async (entry) => (entry.name === "repo-1" ? pending1 : pending2),
       log: (line) => lines.push(line),
       setProgress: (text) => {
         progressUpdates.push(text);
@@ -40,13 +40,13 @@ describe('runRepoSync', () => {
     });
 
     await vi.waitFor(() => {
-      expect(progressUpdates).toEqual(['repos processing: 0/2']);
+      expect(progressUpdates).toEqual(["repos processing: 0/2"]);
     });
     expect(lines).toEqual([]);
 
     resolve2(results[1]!);
     await vi.waitFor(() => {
-      expect(progressUpdates).toEqual(['repos processing: 0/2', 'repos processing: 1/2']);
+      expect(progressUpdates).toEqual(["repos processing: 0/2", "repos processing: 1/2"]);
     });
     expect(lines).toEqual([]);
 
@@ -55,32 +55,33 @@ describe('runRepoSync', () => {
 
     expect(exit.exitCode).toBe(0);
     expect(progressUpdates).toEqual([
-      'repos processing: 0/2',
-      'repos processing: 1/2',
-      'repos processing: 2/2',
+      "repos processing: 0/2",
+      "repos processing: 1/2",
+      "repos processing: 2/2",
     ]);
     expect(endProgress).toHaveBeenCalledOnce();
     expect(lines).toEqual([
-      'REPO    BRANCH   STATUS',
-      'repo-1  main     ✓ up to date',
-      'repo-2  develop  ↑ updated',
-      'Summary: 2 repos / 1 up to date / 1 updated / 0 failed',
+      "REPO    BRANCH   STATUS",
+      "repo-1  main     ✓ up to date",
+      "repo-2  develop  ↑ updated",
+      "Summary: 2 repos / 1 up to date / 1 updated / 0 failed",
     ]);
   });
 
-  it('exits 1 when any repo fails', async () => {
+  it("exits 1 when any repo fails", async () => {
     const exit = await runRepoSync({
       loadSettings: () => ({
-        repos: [{ name: 'repo-1', path: '/a' }],
+        repos: [{ name: "repo-1", path: "/a" }],
         remoteOperationThrottlingSeconds: 10,
       }),
-      syncOne: async () => ({
-        name: 'repo-1',
-        path: '/a',
-        branch: 'main',
-        status: 'failed',
-        reason: 'local and remote conflict',
-      }),
+      syncOne: () =>
+        Promise.resolve({
+          name: "repo-1",
+          path: "/a",
+          branch: "main",
+          status: "failed",
+          reason: "local and remote conflict",
+        }),
       log: vi.fn(),
       setProgress: vi.fn(),
       endProgress: vi.fn(),
@@ -90,39 +91,39 @@ describe('runRepoSync', () => {
     expect(exit.exitCode).toBe(1);
   });
 
-  it('keeps processing other repos when one SSH repo fails', async () => {
+  it("keeps processing other repos when one SSH repo fails", async () => {
     const lines: string[] = [];
-    const { SSH_FINGERPRINT_REASON } = await import('../infra/ssh.js');
+    const { SSH_FINGERPRINT_REASON } = await import("../infra/ssh.js");
 
     const exit = await runRepoSync({
       loadSettings: () => ({
         repos: [
           {
-            name: 'remote-repo',
-            path: '~/remote',
-            environment: 'ssh',
-            sshHost: 'devbox',
+            name: "remote-repo",
+            path: "~/remote",
+            environment: "ssh",
+            sshHost: "devbox",
           },
-          { name: 'local-repo', path: '/a', environment: 'local' },
+          { name: "local-repo", path: "/a", environment: "local" },
         ],
         remoteOperationThrottlingSeconds: 10,
       }),
-      syncOne: async (entry) => {
-        if (entry.name === 'remote-repo') {
-          return {
+      syncOne: (entry) => {
+        if (entry.name === "remote-repo") {
+          return Promise.resolve({
             name: entry.name,
             path: entry.path,
-            branch: '',
-            status: 'failed',
+            branch: "",
+            status: "failed" as const,
             reason: SSH_FINGERPRINT_REASON,
-          };
+          });
         }
-        return {
+        return Promise.resolve({
           name: entry.name,
           path: entry.path,
-          branch: 'main',
-          status: 'up-to-date',
-        };
+          branch: "main",
+          status: "up-to-date" as const,
+        });
       },
       log: (line) => lines.push(line),
       setProgress: vi.fn(),
@@ -132,62 +133,64 @@ describe('runRepoSync', () => {
 
     expect(exit.exitCode).toBe(1);
     expect(lines).toEqual([
-      'REPO         BRANCH  STATUS',
+      "REPO         BRANCH  STATUS",
       `remote-repo  -       ✗ failed: ${SSH_FINGERPRINT_REASON}`,
-      'local-repo   main    ✓ up to date',
-      'Summary: 2 repos / 1 up to date / 0 updated / 1 failed',
+      "local-repo   main    ✓ up to date",
+      "Summary: 2 repos / 1 up to date / 0 updated / 1 failed",
     ]);
   });
 
-  it('prints config errors and exits 1', async () => {
+  it("prints config errors and exits 1", async () => {
     const error = vi.fn();
     const exit = await runRepoSync({
       loadSettings: () => {
-        throw new Error('Settings file not found');
+        throw new Error("Settings file not found");
       },
       log: vi.fn(),
       error,
     });
 
     expect(exit.exitCode).toBe(1);
-    expect(error).toHaveBeenCalledWith('Settings file not found');
+    expect(error).toHaveBeenCalledWith("Settings file not found");
   });
 
-  it('runs after-update only for updated repos and keeps exit 0 on hook failure', async () => {
+  it("runs after-update only for updated repos and keeps exit 0 on hook failure", async () => {
     const lines: string[] = [];
-    const afterUpdate = vi.fn(async () => ({
-      kind: 'failed' as const,
-      shortMessage: 'npm ERR! boom',
-      logPath: '/tmp/hook.log',
-    }));
+    const afterUpdate = vi.fn(() =>
+      Promise.resolve({
+        kind: "failed" as const,
+        shortMessage: "npm ERR! boom",
+        logPath: "/tmp/hook.log",
+      }),
+    );
 
     const exit = await runRepoSync({
       loadSettings: () => ({
         repos: [
           {
-            name: 'with-hooks',
-            path: '/a',
-            afterUpdateCommands: ['npm install'],
+            name: "with-hooks",
+            path: "/a",
+            afterUpdateCommands: ["npm install"],
           },
-          { name: 'plain', path: '/b' },
+          { name: "plain", path: "/b" },
         ],
         remoteOperationThrottlingSeconds: 10,
       }),
-      syncOne: async (entry) => {
-        if (entry.name === 'with-hooks') {
-          return {
+      syncOne: (entry) => {
+        if (entry.name === "with-hooks") {
+          return Promise.resolve({
             name: entry.name,
             path: entry.path,
-            branch: 'main',
-            status: 'updated',
-          };
+            branch: "main",
+            status: "updated" as const,
+          });
         }
-        return {
+        return Promise.resolve({
           name: entry.name,
           path: entry.path,
-          branch: 'main',
-          status: 'up-to-date',
-        };
+          branch: "main",
+          status: "up-to-date" as const,
+        });
       },
       runAfterUpdateCommands: afterUpdate,
       log: (line) => lines.push(line),
@@ -198,34 +201,35 @@ describe('runRepoSync', () => {
 
     expect(exit.exitCode).toBe(0);
     expect(afterUpdate).toHaveBeenCalledTimes(1);
-    expect(afterUpdate).toHaveBeenCalledWith(expect.objectContaining({ name: 'with-hooks' }));
+    expect(afterUpdate).toHaveBeenCalledWith(expect.objectContaining({ name: "with-hooks" }));
     expect(lines).toEqual([
-      'REPO        BRANCH  STATUS        AFTER UPDATE',
-      'with-hooks  main    ↑ updated     failed: npm ERR! boom (log: /tmp/hook.log)',
-      'plain       main    ✓ up to date  -',
-      'Summary: 2 repos / 1 up to date / 1 updated / 0 failed',
+      "REPO        BRANCH  STATUS        AFTER UPDATE",
+      "with-hooks  main    ↑ updated     failed: npm ERR! boom (log: /tmp/hook.log)",
+      "plain       main    ✓ up to date  -",
+      "Summary: 2 repos / 1 up to date / 1 updated / 0 failed",
     ]);
   });
 
-  it('does not run after-update when sync is up-to-date', async () => {
+  it("does not run after-update when sync is up-to-date", async () => {
     const afterUpdate = vi.fn();
     const exit = await runRepoSync({
       loadSettings: () => ({
         repos: [
           {
-            name: 'with-hooks',
-            path: '/a',
-            afterUpdateCommands: ['npm install'],
+            name: "with-hooks",
+            path: "/a",
+            afterUpdateCommands: ["npm install"],
           },
         ],
         remoteOperationThrottlingSeconds: 10,
       }),
-      syncOne: async (entry) => ({
-        name: entry.name,
-        path: entry.path,
-        branch: 'main',
-        status: 'up-to-date',
-      }),
+      syncOne: (entry) =>
+        Promise.resolve({
+          name: entry.name,
+          path: entry.path,
+          branch: "main",
+          status: "up-to-date" as const,
+        }),
       runAfterUpdateCommands: afterUpdate,
       log: vi.fn(),
       setProgress: vi.fn(),

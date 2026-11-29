@@ -3,9 +3,9 @@ import {
   readReposState,
   setLastRemoteOperationTime,
   type SetLastRemoteOperationTimeDeps,
-} from './state.js';
+} from "./state.js";
 
-export const REMOTE_OPERATION_THROTTLED_REASON = 'remote operation throttled; try again later';
+export const REMOTE_OPERATION_THROTTLED_REASON = "remote operation throttled; try again later";
 
 export function isRemoteOperationThrottled(
   lastIso: string | undefined,
@@ -28,7 +28,7 @@ export type TryBeginRemoteOperationResult =
 
 export interface TryBeginRemoteOperationDeps extends Omit<
   SetLastRemoteOperationTimeDeps,
-  'isoTime' | 'key'
+  "isoTime" | "key"
 > {
   key: string;
   throttlingSeconds: number;

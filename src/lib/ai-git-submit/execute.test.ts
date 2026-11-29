@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
-import { executeSubmit } from './execute.js';
+import { describe, expect, it, vi } from "vitest";
+import { executeSubmit } from "./execute.js";
 
-describe('executeSubmit', () => {
-  it('fails when not in a git repository before prompting', async () => {
+describe("executeSubmit", () => {
+  it("fails when not in a git repository before prompting", async () => {
     const prompt = vi.fn();
     const runSubmitFn = vi.fn();
     const error = vi.fn();
@@ -12,7 +12,7 @@ describe('executeSubmit', () => {
       {
         resolveRepoRootFn: vi
           .fn()
-          .mockRejectedValue(new Error('Not a git repository (or any of the parent directories).')),
+          .mockRejectedValue(new Error("Not a git repository (or any of the parent directories).")),
         promptSubmitOptionsFn: prompt,
         runSubmitFn,
         error,
@@ -21,19 +21,19 @@ describe('executeSubmit', () => {
     );
 
     expect(exitCode).toBe(1);
-    expect(error).toHaveBeenCalledWith('Not a git repository (or any of the parent directories).');
+    expect(error).toHaveBeenCalledWith("Not a git repository (or any of the parent directories).");
     expect(prompt).not.toHaveBeenCalled();
     expect(runSubmitFn).not.toHaveBeenCalled();
   });
 
-  it('prompts and submits when inside a git repository', async () => {
+  it("prompts and submits when inside a git repository", async () => {
     const prompt = vi.fn().mockResolvedValue({ add: true, push: false, protectMain: true });
-    const runSubmitFn = vi.fn().mockResolvedValue({ exitCode: 0, commitMessage: 'feat: x' });
+    const runSubmitFn = vi.fn().mockResolvedValue({ exitCode: 0, commitMessage: "feat: x" });
 
     const exitCode = await executeSubmit(
       { noInput: false },
       {
-        resolveRepoRootFn: vi.fn().mockResolvedValue('/repo'),
+        resolveRepoRootFn: vi.fn().mockResolvedValue("/repo"),
         promptSubmitOptionsFn: prompt,
         runSubmitFn,
         error: vi.fn(),
@@ -49,13 +49,13 @@ describe('executeSubmit', () => {
     );
   });
 
-  it('applies protect-main default under --no-input', async () => {
+  it("applies protect-main default under --no-input", async () => {
     const runSubmitFn = vi.fn().mockResolvedValue({ exitCode: 0 });
 
     const exitCode = await executeSubmit(
       { add: true, push: false, noInput: true },
       {
-        resolveRepoRootFn: vi.fn().mockResolvedValue('/repo'),
+        resolveRepoRootFn: vi.fn().mockResolvedValue("/repo"),
         runSubmitFn,
         error: vi.fn(),
         isTTY: false,

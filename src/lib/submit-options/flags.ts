@@ -1,4 +1,4 @@
-import { hasUnknownFlags, parseYesNoFlag } from '../cli/flags.js';
+import { hasUnknownFlags, parseYesNoFlag } from "../cli/flags.js";
 
 export interface ParseSubmitFlagsOptions {
   /** Shown in usage errors, e.g. `ai-git-submit help` or `repos submit --help`. */
@@ -15,14 +15,14 @@ export type ParseSubmitFlagsSuccess = {
 
 export type ParseSubmitFlagsFailure = {
   ok: false;
-  reason: 'usage' | 'invalid';
+  reason: "usage" | "invalid";
   message: string;
 };
 
 export type ParseSubmitFlagsResult = ParseSubmitFlagsSuccess | ParseSubmitFlagsFailure;
 
-const KNOWN_FLAGS = new Set(['--add', '--push', '--protect-main', '--no-input']);
-const VALUELESS_FLAGS = new Set(['--no-input']);
+const KNOWN_FLAGS = new Set(["--add", "--push", "--protect-main", "--no-input"]);
+const VALUELESS_FLAGS = new Set(["--no-input"]);
 
 /**
  * Parse `--add` / `--push` / `--protect-main` / `--no-input` from argv.
@@ -36,27 +36,27 @@ export function parseSubmitFlags(
   if (unknown !== undefined) {
     return {
       ok: false,
-      reason: 'usage',
+      reason: "usage",
       message: `Unknown option "${unknown}". Run "${options.usageHint}" for usage.`,
     };
   }
 
-  const add = parseYesNoFlag(argv, '--add');
+  const add = parseYesNoFlag(argv, "--add");
   if (!add.ok) {
-    return { ok: false, reason: 'invalid', message: add.message };
+    return { ok: false, reason: "invalid", message: add.message };
   }
-  const push = parseYesNoFlag(argv, '--push');
+  const push = parseYesNoFlag(argv, "--push");
   if (!push.ok) {
-    return { ok: false, reason: 'invalid', message: push.message };
+    return { ok: false, reason: "invalid", message: push.message };
   }
-  const protectMain = parseYesNoFlag(argv, '--protect-main');
+  const protectMain = parseYesNoFlag(argv, "--protect-main");
   if (!protectMain.ok) {
-    return { ok: false, reason: 'invalid', message: protectMain.message };
+    return { ok: false, reason: "invalid", message: protectMain.message };
   }
 
   return {
     ok: true,
-    noInput: argv.includes('--no-input'),
+    noInput: argv.includes("--no-input"),
     add: add.value,
     push: push.value,
     protectMain: protectMain.value,

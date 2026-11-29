@@ -1,12 +1,12 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { homedir } from 'node:os';
-import { parse as parseYaml } from 'yaml';
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { homedir } from "node:os";
+import { parse as parseYaml } from "yaml";
 
 export class ConfigError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = 'ConfigError';
+    this.name = "ConfigError";
   }
 }
 
@@ -20,14 +20,14 @@ export interface OpenInVscodeSettings {
 }
 
 export function defaultSettingsPath(home: string = homedir()): string {
-  return join(home, '.tfscripts', 'open-in-vscode', 'settings.yml');
+  return join(home, ".tfscripts", "open-in-vscode", "settings.yml");
 }
 
 function expandHome(path: string, home: string): string {
-  if (path === '~') {
+  if (path === "~") {
     return home;
   }
-  if (path.startsWith('~/') || path.startsWith('~\\')) {
+  if (path.startsWith("~/") || path.startsWith("~\\")) {
     return join(home, path.slice(2));
   }
   return path;
@@ -41,13 +41,13 @@ export interface LoadSettingsDeps {
 
 export function tryLoadSettings(deps: LoadSettingsDeps): OpenInVscodeSettings | null {
   const home = deps.home ?? homedir();
-  const readFile = deps.readFile ?? ((path) => readFileSync(path, 'utf8'));
+  const readFile = deps.readFile ?? ((path) => readFileSync(path, "utf8"));
 
   let raw: string;
   try {
     raw = readFile(deps.settingsPath);
   } catch (error) {
-    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+    if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
       return null;
     }
     throw error;
@@ -60,11 +60,11 @@ export function tryLoadSettings(deps: LoadSettingsDeps): OpenInVscodeSettings | 
     throw new ConfigError(`Invalid YAML in settings file: ${deps.settingsPath}`);
   }
 
-  if (parsed === null || typeof parsed !== 'object' || !('path-configs' in parsed)) {
+  if (parsed === null || typeof parsed !== "object" || !("path-configs" in parsed)) {
     throw new ConfigError('Settings must include a "path-configs" array.');
   }
 
-  const pathConfigsRaw = (parsed as { 'path-configs': unknown })['path-configs'];
+  const pathConfigsRaw = (parsed as { "path-configs": unknown })["path-configs"];
   if (!Array.isArray(pathConfigsRaw)) {
     throw new ConfigError('Settings "path-configs" must be an array.');
   }
@@ -74,15 +74,15 @@ export function tryLoadSettings(deps: LoadSettingsDeps): OpenInVscodeSettings | 
 
   for (let i = 0; i < pathConfigsRaw.length; i++) {
     const item = pathConfigsRaw[i];
-    if (item === null || typeof item !== 'object') {
+    if (item === null || typeof item !== "object") {
       throw new ConfigError(`path-configs[${i}] must be an object with "path" and "alias".`);
     }
 
     const record = item as { path?: unknown; alias?: unknown };
-    if (typeof record.path !== 'string' || record.path.trim() === '') {
+    if (typeof record.path !== "string" || record.path.trim() === "") {
       throw new ConfigError(`path-configs[${i}].path must be a non-empty string.`);
     }
-    if (typeof record.alias !== 'string' || record.alias.trim() === '') {
+    if (typeof record.alias !== "string" || record.alias.trim() === "") {
       throw new ConfigError(`path-configs[${i}].alias must be a non-empty string.`);
     }
 

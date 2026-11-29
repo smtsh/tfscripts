@@ -1,5 +1,5 @@
-import { spawn, type ChildProcess } from 'node:child_process';
-import type { KeepAwakeState } from './state.js';
+import { spawn, type ChildProcess } from "node:child_process";
+import type { KeepAwakeState } from "./state.js";
 
 export interface KeepAwakeOptions {
   hours: number;
@@ -9,12 +9,12 @@ export interface KeepAwakeOptions {
 export function buildCaffeinateArgs(options: KeepAwakeOptions): string[] {
   const seconds = String(options.hours * 3600);
   if (options.screen) {
-    return ['-i', '-d', '-t', seconds];
+    return ["-i", "-d", "-t", seconds];
   }
-  return ['-i', '-t', seconds];
+  return ["-i", "-t", seconds];
 }
 
-export type StopResult = { status: 'inactive' } | { status: 'stopped'; state: KeepAwakeState };
+export type StopResult = { status: "inactive" } | { status: "stopped"; state: KeepAwakeState };
 
 export interface StopKeepAwakeSessionDeps {
   readActive: () => KeepAwakeState | null;
@@ -25,19 +25,19 @@ export interface StopKeepAwakeSessionDeps {
 export function stopKeepAwakeSession(deps: StopKeepAwakeSessionDeps): StopResult {
   const state = deps.readActive();
   if (state === null) {
-    return { status: 'inactive' };
+    return { status: "inactive" };
   }
 
   try {
     deps.kill(state.pid);
   } catch (error) {
-    if (!(error && typeof error === 'object' && 'code' in error && error.code === 'ESRCH')) {
+    if (!(error && typeof error === "object" && "code" in error && error.code === "ESRCH")) {
       throw error;
     }
   }
 
   deps.clearState();
-  return { status: 'stopped', state };
+  return { status: "stopped", state };
 }
 
 export interface StartKeepAwakeSessionDeps {
@@ -47,8 +47,8 @@ export interface StartKeepAwakeSessionDeps {
   spawn: (
     command: string,
     args: readonly string[],
-    options: { detached: boolean; stdio: 'ignore' },
-  ) => Pick<ChildProcess, 'pid' | 'unref'>;
+    options: { detached: boolean; stdio: "ignore" },
+  ) => Pick<ChildProcess, "pid" | "unref">;
   writeState: (state: KeepAwakeState) => void;
   now: () => Date;
 }
@@ -62,11 +62,11 @@ export function startKeepAwakeSession(
 ): StartKeepAwakeSessionResult {
   const stopResult = deps.stopExisting();
   const args = buildCaffeinateArgs({ hours: deps.hours, screen: deps.screen });
-  const child = deps.spawn('caffeinate', args, { detached: true, stdio: 'ignore' });
+  const child = deps.spawn("caffeinate", args, { detached: true, stdio: "ignore" });
   child.unref();
 
   if (child.pid === undefined) {
-    throw new Error('Failed to start caffeinate: no PID returned.');
+    throw new Error("Failed to start caffeinate: no PID returned.");
   }
 
   const started = deps.now();
@@ -83,18 +83,18 @@ export function startKeepAwakeSession(
 
   return {
     ...state,
-    replaced: stopResult.status === 'stopped',
+    replaced: stopResult.status === "stopped",
   };
 }
 
 export function defaultKill(pid: number): void {
-  process.kill(pid, 'SIGTERM');
+  process.kill(pid, "SIGTERM");
 }
 
 export function defaultSpawn(
   command: string,
   args: readonly string[],
-  options: { detached: boolean; stdio: 'ignore' },
+  options: { detached: boolean; stdio: "ignore" },
 ): ChildProcess {
   return spawn(command, [...args], options);
 }

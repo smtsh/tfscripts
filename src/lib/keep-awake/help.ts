@@ -67,7 +67,7 @@ export function helpTextFor(topic: keyof typeof HELP_BY_TOPIC | undefined): stri
 
 /** Local wall-clock time, no timezone suffix (e.g. `2026-10-20 01:30:22`). */
 export function formatLocalDateTime(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
+  const pad = (n: number) => String(n).padStart(2, "0");
   return (
     `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
     ` ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
@@ -85,16 +85,16 @@ export function formatStatusActive(options: {
   const endsMs = Date.parse(options.endsAt);
   const remainingMs = Math.max(0, endsMs - now.getTime());
   const remainingMinutes = Math.ceil(remainingMs / 60_000);
-  const screenLabel = options.screen ? 'on' : 'off';
+  const screenLabel = options.screen ? "on" : "off";
 
   return [
-    'Status: keeping awake (managed by keep-awake)',
+    "Status: keeping awake (managed by keep-awake)",
     `Duration: ${options.hours} hour(s)`,
     `Screen: ${screenLabel}`,
     `Started: ${formatLocalDateTime(new Date(options.startedAt))}`,
     `Ends: ${formatLocalDateTime(new Date(options.endsAt))}`,
     `Remaining: about ${remainingMinutes} minute(s)`,
-  ].join('\n');
+  ].join("\n");
 }
 
-export const STATUS_DEFAULT = 'Status: following system default sleep settings.';
+export const STATUS_DEFAULT = "Status: following system default sleep settings.";

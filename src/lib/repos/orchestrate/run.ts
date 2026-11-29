@@ -1,12 +1,12 @@
 import {
   runAfterUpdateCommands as defaultRunAfterUpdateCommands,
   type AfterUpdateOutcome,
-} from '../ops/after-update.js';
-import type { RepoEntry, RepoSyncSettings } from '../infra/config.js';
-import { formatResultTable, formatSummary } from './format.js';
-import { DEFAULT_CONCURRENCY, runRepoBatch } from './run-batch.js';
-import { defaultStatePath } from '../infra/state.js';
-import { syncOne, type SyncOneResult } from '../ops/sync-one.js';
+} from "../ops/after-update.js";
+import type { RepoEntry, RepoSyncSettings } from "../infra/config.js";
+import { formatResultTable, formatSummary } from "./format.js";
+import { DEFAULT_CONCURRENCY, runRepoBatch } from "./run-batch.js";
+import { defaultStatePath } from "../infra/state.js";
+import { syncOne, type SyncOneResult } from "../ops/sync-one.js";
 
 export { DEFAULT_CONCURRENCY };
 
@@ -40,7 +40,7 @@ async function withAfterUpdate(
   runAfterUpdate: (entry: RepoEntry) => Promise<AfterUpdateOutcome>,
 ): Promise<SyncOneResult> {
   if (
-    result.status !== 'updated' ||
+    result.status !== "updated" ||
     entry.afterUpdateCommands === undefined ||
     entry.afterUpdateCommands.length === 0
   ) {
@@ -56,9 +56,9 @@ async function withAfterUpdate(
     return {
       ...result,
       afterUpdate: {
-        kind: 'failed',
-        shortMessage: shortMessage.slice(0, 80) || 'command failed',
-        logPath: '-',
+        kind: "failed",
+        shortMessage: shortMessage.slice(0, 80) || "command failed",
+        logPath: "-",
       },
     };
   }
@@ -93,6 +93,6 @@ export async function runRepoSync(deps: RunRepoSyncDeps = {}): Promise<RunRepoSy
   }
   log(formatSummary(batch.results));
 
-  const failed = batch.results.some((result) => result.status === 'failed');
+  const failed = batch.results.some((result) => result.status === "failed");
   return { exitCode: failed ? 1 : 0, results: batch.results };
 }

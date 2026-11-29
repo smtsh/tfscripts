@@ -3,10 +3,10 @@ import {
   loadSettings,
   type RepoEntry,
   type RepoSyncSettings,
-} from '../infra/config.js';
-import { formatProgressLine } from './format.js';
-import { mapPool } from '../infra/pool.js';
-import { createStdoutProgress, type ProgressWriter } from '../infra/progress.js';
+} from "../infra/config.js";
+import { formatProgressLine } from "./format.js";
+import { mapPool } from "../infra/pool.js";
+import { createStdoutProgress, type ProgressWriter } from "../infra/progress.js";
 
 export const DEFAULT_CONCURRENCY = 3;
 

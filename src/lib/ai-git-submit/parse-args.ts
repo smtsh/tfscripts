@@ -1,11 +1,11 @@
-import { isHelpToken } from '../cli/help-args.js';
-import { parseSubmitFlags } from '../submit-options/flags.js';
+import { isHelpToken } from "../cli/help-args.js";
+import { parseSubmitFlags } from "../submit-options/flags.js";
 
 export type ParseSuccess =
-  | { ok: true; command: 'help' }
+  | { ok: true; command: "help" }
   | {
       ok: true;
-      command: 'submit';
+      command: "submit";
       noInput: boolean;
       add: boolean | undefined;
       push: boolean | undefined;
@@ -14,19 +14,19 @@ export type ParseSuccess =
 
 export type ParseFailure = {
   ok: false;
-  reason: 'usage' | 'invalid';
+  reason: "usage" | "invalid";
   message: string;
 };
 
 export type ParseResult = ParseSuccess | ParseFailure;
 
-const USAGE_HINT = 'ai-git-submit help';
+const USAGE_HINT = "ai-git-submit help";
 
 export function parseArgs(argv: readonly string[]): ParseResult {
   if (argv.length === 0) {
     return {
       ok: true,
-      command: 'submit',
+      command: "submit",
       noInput: false,
       add: undefined,
       push: undefined,
@@ -37,13 +37,13 @@ export function parseArgs(argv: readonly string[]): ParseResult {
   const [first] = argv;
 
   if (isHelpToken(first)) {
-    return { ok: true, command: 'help' };
+    return { ok: true, command: "help" };
   }
 
-  if (first !== undefined && !first.startsWith('-')) {
+  if (first !== undefined && !first.startsWith("-")) {
     return {
       ok: false,
-      reason: 'usage',
+      reason: "usage",
       message: `Unknown command "${first}". Run "${USAGE_HINT}" for usage.`,
     };
   }
@@ -55,7 +55,7 @@ export function parseArgs(argv: readonly string[]): ParseResult {
 
   return {
     ok: true,
-    command: 'submit',
+    command: "submit",
     noInput: parsed.noInput,
     add: parsed.add,
     push: parsed.push,

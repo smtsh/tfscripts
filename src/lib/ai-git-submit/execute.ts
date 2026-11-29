@@ -1,14 +1,14 @@
-import { EXIT_USAGE } from '../cli/exit-codes.js';
-import { resolveInteractiveOptions } from '../cli/resolve-options.js';
-import { resolveRepoRoot, type GitDeps } from './git.js';
+import { EXIT_USAGE } from "../cli/exit-codes.js";
+import { resolveInteractiveOptions } from "../cli/resolve-options.js";
+import { resolveRepoRoot, type GitDeps } from "./git.js";
 import {
   applySubmitDefaults,
   formatSubmitInvocation,
   promptSubmitOptions,
   type PromptSubmitOptionsDeps,
   type PromptSubmitPresets,
-} from './prompts.js';
-import { runSubmit, type RunSubmitDeps, type RunSubmitResult, type SubmitOptions } from './run.js';
+} from "./prompts.js";
+import { runSubmit, type RunSubmitDeps, type RunSubmitResult, type SubmitOptions } from "./run.js";
 
 export interface ExecuteSubmitInput {
   readonly add?: boolean | undefined;
@@ -64,7 +64,7 @@ export async function executeSubmit(
 
   if (!resolved.ok) {
     error(
-      `Missing required option${resolved.missing.length > 1 ? 's' : ''}: ${resolved.missing.join(', ')}.`,
+      `Missing required option${resolved.missing.length > 1 ? "s" : ""}: ${resolved.missing.join(", ")}.`,
     );
     error('Run "ai-git-submit help" for usage.');
     return EXIT_USAGE;

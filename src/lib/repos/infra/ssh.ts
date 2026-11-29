@@ -1,31 +1,31 @@
-import { execFile as execFileCb } from 'node:child_process';
+import { execFile as execFileCb } from "node:child_process";
 import {
   defaultExecFile,
   type ExecFileFn,
   type ExecFileWithStdinFn,
   type GitDeps,
   type ReadFileFn,
-} from '../../git/exec.js';
-import { errorMessage } from '../../retry-policy/network-error.js';
+} from "../../git/exec.js";
+import { errorMessage } from "../../retry-policy/network-error.js";
 
 export const SSH_FINGERPRINT_REASON =
-  'SSH host fingerprint verification failed (host key not trusted; not auto-accepted)';
+  "SSH host fingerprint verification failed (host key not trusted; not auto-accepted)";
 
-export const SSH_AUTH_REASON = 'SSH authentication failed (key-based login required)';
+export const SSH_AUTH_REASON = "SSH authentication failed (key-based login required)";
 
 const SSH_OPTIONS = [
-  '-o',
-  'BatchMode=yes',
-  '-o',
-  'StrictHostKeyChecking=yes',
-  '-o',
-  'PasswordAuthentication=no',
-  '-o',
-  'KbdInteractiveAuthentication=no',
-  '-o',
-  'PreferredAuthentications=publickey',
-  '-o',
-  'NumberOfPasswordPrompts=0',
+  "-o",
+  "BatchMode=yes",
+  "-o",
+  "StrictHostKeyChecking=yes",
+  "-o",
+  "PasswordAuthentication=no",
+  "-o",
+  "KbdInteractiveAuthentication=no",
+  "-o",
+  "PreferredAuthentications=publickey",
+  "-o",
+  "NumberOfPasswordPrompts=0",
 ] as const;
 
 export interface SshExecDeps {
@@ -42,19 +42,19 @@ function shellSingleQuote(value: string): string {
  * ~/.profile) is available. Non-interactive `ssh host -- git …` skips that.
  */
 export function remoteLoginShellArgs(commandArgs: readonly string[]): string[] {
-  const script = commandArgs.map(shellSingleQuote).join(' ');
-  return ['bash', '-lc', script];
+  const script = commandArgs.map(shellSingleQuote).join(" ");
+  return ["bash", "-lc", script];
 }
 
 export function sshInvocationArgs(host: string, remoteArgs: readonly string[]): string[] {
-  return [...SSH_OPTIONS, host, '--', ...remoteArgs.map(shellSingleQuote)];
+  return [...SSH_OPTIONS, host, "--", ...remoteArgs.map(shellSingleQuote)];
 }
 
 export function createSshExecEnv(baseEnv: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   return {
     ...baseEnv,
-    SSH_ASKPASS_REQUIRE: 'never',
-    GIT_TERMINAL_PROMPT: '0',
+    SSH_ASKPASS_REQUIRE: "never",
+    GIT_TERMINAL_PROMPT: "0",
   };
 }
 
@@ -96,7 +96,7 @@ async function runSsh(
 ): Promise<{ stdout: string; stderr: string }> {
   const execFile = deps.execFile ?? defaultExecFile;
   try {
-    return await execFile('ssh', sshInvocationArgs(host, remoteArgs), execOptions(maxBuffer));
+    return await execFile("ssh", sshInvocationArgs(host, remoteArgs), execOptions(maxBuffer));
   } catch (error) {
     rethrowAsSshFailure(error);
   }
@@ -132,7 +132,7 @@ async function runSshWithStdin(
 ): Promise<void> {
   const execWithStdin = deps.execFileWithStdin ?? defaultSshExecFileWithStdin;
   try {
-    await execWithStdin('ssh', sshInvocationArgs(host, remoteArgs), stdin, {
+    await execWithStdin("ssh", sshInvocationArgs(host, remoteArgs), stdin, {
       env: createSshExecEnv(),
     });
   } catch (error) {
@@ -141,19 +141,19 @@ async function runSshWithStdin(
 }
 
 export function expandRemoteHome(path: string, remoteHome: string): string {
-  if (path === '~') {
+  if (path === "~") {
     return remoteHome;
   }
-  if (path.startsWith('~/')) {
-    return `${remoteHome.replace(/\/$/, '')}/${path.slice(2)}`;
+  if (path.startsWith("~/")) {
+    return `${remoteHome.replace(/\/$/, "")}/${path.slice(2)}`;
   }
   return path;
 }
 
 export async function resolveRemoteHome(host: string, deps: SshExecDeps = {}): Promise<string> {
-  const { stdout } = await runSsh(host, ['printenv', 'HOME'], deps);
+  const { stdout } = await runSsh(host, ["printenv", "HOME"], deps);
   const home = stdout.trim();
-  if (home === '') {
+  if (home === "") {
     throw new Error(`SSH host "${host}" returned an empty HOME`);
   }
   return home;
@@ -164,45 +164,45 @@ export function createSshAccessPath(
   deps: SshExecDeps = {},
 ): (path: string) => Promise<void> {
   return async (path) => {
-    await runSsh(host, ['test', '-e', path], deps);
+    await runSsh(host, ["test", "-e", path], deps);
   };
 }
 
 export function createSshReadFile(host: string, deps: SshExecDeps = {}): ReadFileFn {
   return async (path) => {
-    const { stdout } = await runSsh(host, ['cat', '--', path], deps);
+    const { stdout } = await runSsh(host, ["cat", "--", path], deps);
     return stdout;
   };
 }
 
 export function createSshGitDeps(host: string, deps: SshExecDeps = {}): GitDeps {
   const execFile: ExecFileFn = async (file, args, options) => {
-    if (file !== 'git') {
+    if (file !== "git") {
       throw new Error(`SSH environment only supports git, got: ${file}`);
     }
     const remoteCwd = options?.cwd;
-    if (remoteCwd === undefined || remoteCwd === '') {
-      throw new Error('SSH git requires cwd (remote repo path)');
+    if (remoteCwd === undefined || remoteCwd === "") {
+      throw new Error("SSH git requires cwd (remote repo path)");
     }
     return runSsh(
       host,
-      remoteLoginShellArgs(['git', '-C', remoteCwd, ...args]),
+      remoteLoginShellArgs(["git", "-C", remoteCwd, ...args]),
       deps,
       options?.maxBuffer,
     );
   };
 
   const execFileWithStdin: ExecFileWithStdinFn = async (file, args, stdin, options) => {
-    if (file !== 'git') {
+    if (file !== "git") {
       throw new Error(`SSH environment only supports git, got: ${file}`);
     }
     const remoteCwd = options?.cwd;
-    if (remoteCwd === undefined || remoteCwd === '') {
-      throw new Error('SSH git requires cwd (remote repo path)');
+    if (remoteCwd === undefined || remoteCwd === "") {
+      throw new Error("SSH git requires cwd (remote repo path)");
     }
     await runSshWithStdin(
       host,
-      remoteLoginShellArgs(['git', '-C', remoteCwd, ...args]),
+      remoteLoginShellArgs(["git", "-C", remoteCwd, ...args]),
       stdin,
       deps,
     );

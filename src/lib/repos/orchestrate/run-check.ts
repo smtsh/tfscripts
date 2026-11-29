@@ -1,8 +1,8 @@
-import type { RepoEntry, RepoSyncSettings } from '../infra/config.js';
-import { checkOne, type CheckOneResult } from '../ops/check-one.js';
-import { formatCheckTable } from './format.js';
-import { DEFAULT_CONCURRENCY, runRepoBatch } from './run-batch.js';
-import { defaultStatePath } from '../infra/state.js';
+import type { RepoEntry, RepoSyncSettings } from "../infra/config.js";
+import { checkOne, type CheckOneResult } from "../ops/check-one.js";
+import { formatCheckTable } from "./format.js";
+import { DEFAULT_CONCURRENCY, runRepoBatch } from "./run-batch.js";
+import { defaultStatePath } from "../infra/state.js";
 
 export { DEFAULT_CONCURRENCY };
 
@@ -56,6 +56,6 @@ export async function runRepoCheck(deps: RunRepoCheckDeps = {}): Promise<RunRepo
     log(line);
   }
 
-  const failed = batch.results.some((result) => result.status === 'failed');
+  const failed = batch.results.some((result) => result.status === "failed");
   return { exitCode: failed ? 1 : 0, results: batch.results };
 }

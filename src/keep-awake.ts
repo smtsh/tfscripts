@@ -1,39 +1,39 @@
-import { EXIT_USAGE, exitCodeForParseFailure } from './lib/cli/exit-codes.js';
-import { assertSupportedPlatform } from './lib/cli/platform.js';
-import { resolveInteractiveOptions } from './lib/cli/resolve-options.js';
-import { runCliMain } from './lib/cli/run-main.js';
+import { EXIT_USAGE, exitCodeForParseFailure } from "./lib/cli/exit-codes.js";
+import { assertSupportedPlatform } from "./lib/cli/platform.js";
+import { resolveInteractiveOptions } from "./lib/cli/resolve-options.js";
+import { runCliMain } from "./lib/cli/run-main.js";
 import {
   clearKeepAwakeState,
   defaultStatePath,
   readActiveKeepAwakeState,
   writeKeepAwakeState,
-} from './lib/keep-awake/state.js';
+} from "./lib/keep-awake/state.js";
 import {
   defaultKill,
   defaultSpawn,
   startKeepAwakeSession,
   stopKeepAwakeSession,
-} from './lib/keep-awake/session.js';
-import { parseArgs } from './lib/keep-awake/parse-args.js';
+} from "./lib/keep-awake/session.js";
+import { parseArgs } from "./lib/keep-awake/parse-args.js";
 import {
   applyKeepAwakeDefaults,
   formatKeepAwakeInvocation,
   promptKeepAwakeOptions,
-} from './lib/keep-awake/prompts.js';
+} from "./lib/keep-awake/prompts.js";
 import {
   formatLocalDateTime,
   formatStatusActive,
   helpTextFor,
   STATUS_DEFAULT,
-} from './lib/keep-awake/help.js';
+} from "./lib/keep-awake/help.js";
 
 async function main(argv: readonly string[]): Promise<number> {
   const parsed = parseArgs(argv);
 
   if (!parsed.ok) {
     console.error(parsed.message);
-    if (parsed.reason === 'usage') {
-      console.error('');
+    if (parsed.reason === "usage") {
+      console.error("");
       console.error(helpTextFor(undefined).trimEnd());
     }
     return exitCodeForParseFailure(parsed.reason);
@@ -41,14 +41,14 @@ async function main(argv: readonly string[]): Promise<number> {
 
   const statePath = defaultStatePath();
 
-  if (parsed.command === 'help') {
+  if (parsed.command === "help") {
     console.log(helpTextFor(parsed.topic).trimEnd());
     return 0;
   }
 
-  assertSupportedPlatform({ command: 'keep-awake', supported: ['darwin'] });
+  assertSupportedPlatform({ command: "keep-awake", supported: ["darwin"] });
 
-  if (parsed.command === 'status') {
+  if (parsed.command === "status") {
     const state = readActiveKeepAwakeState({ statePath });
     if (state === null) {
       console.log(STATUS_DEFAULT);
@@ -58,23 +58,23 @@ async function main(argv: readonly string[]): Promise<number> {
     return 0;
   }
 
-  if (parsed.command === 'stop') {
+  if (parsed.command === "stop") {
     const result = stopKeepAwakeSession({
       readActive: () => readActiveKeepAwakeState({ statePath }),
       kill: defaultKill,
       clearState: () => clearKeepAwakeState({ statePath }),
     });
 
-    if (result.status === 'inactive') {
-      console.log('No active keep-awake session. System defaults already apply.');
+    if (result.status === "inactive") {
+      console.log("No active keep-awake session. System defaults already apply.");
       return 0;
     }
 
-    console.log('Stopped keep-awake session. System defaults restored.');
+    console.log("Stopped keep-awake session. System defaults restored.");
     return 0;
   }
 
-  if (parsed.command !== 'start') {
+  if (parsed.command !== "start") {
     return EXIT_USAGE;
   }
 
@@ -89,7 +89,7 @@ async function main(argv: readonly string[]): Promise<number> {
 
   if (!resolved.ok) {
     console.error(
-      `Missing required option${resolved.missing.length > 1 ? 's' : ''}: ${resolved.missing.join(', ')}.`,
+      `Missing required option${resolved.missing.length > 1 ? "s" : ""}: ${resolved.missing.join(", ")}.`,
     );
     console.error('Run "keep-awake help" for usage.');
     return EXIT_USAGE;
@@ -110,8 +110,8 @@ async function main(argv: readonly string[]): Promise<number> {
     now: () => new Date(),
   });
 
-  const screenLabel = result.screen ? 'on' : 'off';
-  const replacedNote = result.replaced ? ' (replaced previous session)' : '';
+  const screenLabel = result.screen ? "on" : "off";
+  const replacedNote = result.replaced ? " (replaced previous session)" : "";
   console.log(`Keeping awake for ${result.hours} hour(s); screen ${screenLabel}.${replacedNote}`);
   console.log(`Ends at ${formatLocalDateTime(new Date(result.endsAt))}`);
   return 0;

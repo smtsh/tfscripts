@@ -1,6 +1,6 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { config as loadDotenv } from 'dotenv';
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { config as loadDotenv } from "dotenv";
 
 export interface AiGitSubmitConfig {
   apiKey: string;
@@ -13,8 +13,8 @@ export interface AiGitSubmitConfig {
 }
 
 export const CONFIG_DEFAULTS = {
-  baseUrl: 'https://api.openai.com/v1',
-  model: 'gpt-4o-mini',
+  baseUrl: "https://api.openai.com/v1",
+  model: "gpt-4o-mini",
   maxInputTokens: 8000,
   maxOutputTokens: 1024,
   maxRetries: 3,
@@ -24,7 +24,7 @@ export const CONFIG_DEFAULTS = {
 export class ConfigError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = 'ConfigError';
+    this.name = "ConfigError";
   }
 }
 
@@ -37,7 +37,7 @@ export interface ResolveConfigOptions {
 }
 
 function parsePositiveInt(raw: string | undefined, fallback: number): number {
-  if (raw === undefined || raw.trim() === '') {
+  if (raw === undefined || raw.trim() === "") {
     return fallback;
   }
   if (!/^\d+$/.test(raw.trim())) {
@@ -51,7 +51,7 @@ function parsePositiveInt(raw: string | undefined, fallback: number): number {
 }
 
 function normalizeBaseUrl(url: string): string {
-  return url.replace(/\/+$/, '');
+  return url.replace(/\/+$/, "");
 }
 
 export function defaultLoadEnvFile(envPath: string, env: NodeJS.ProcessEnv): void {
@@ -66,12 +66,12 @@ export function resolveConfig(options: ResolveConfigOptions): AiGitSubmitConfig 
   const env = options.env ?? process.env;
   const loadEnvFile = options.loadEnvFile ?? defaultLoadEnvFile;
 
-  loadEnvFile(join(options.repoRoot, '.env'), env);
+  loadEnvFile(join(options.repoRoot, ".env"), env);
 
-  const apiKey = env.AI_GIT_SUBMIT_API_KEY?.trim() ?? '';
-  if (apiKey === '') {
+  const apiKey = env.AI_GIT_SUBMIT_API_KEY?.trim() ?? "";
+  if (apiKey === "") {
     throw new ConfigError(
-      'Missing AI_GIT_SUBMIT_API_KEY. Set it in the repo .env or the environment.',
+      "Missing AI_GIT_SUBMIT_API_KEY. Set it in the repo .env or the environment.",
     );
   }
 

@@ -1,4 +1,4 @@
-import { parseYesNo } from './yes-no.js';
+import { parseYesNo } from "./yes-no.js";
 
 export type FlagValue = { present: false } | { present: true; value: string | undefined };
 
@@ -8,7 +8,7 @@ export function readFlagValue(args: readonly string[], name: string): FlagValue 
     return { present: false };
   }
   const value = args[index + 1];
-  if (value === undefined || value.startsWith('-')) {
+  if (value === undefined || value.startsWith("-")) {
     return { present: true, value: undefined };
   }
   return { present: true, value };
@@ -31,7 +31,7 @@ export function hasUnknownFlags(
   const valueless = options.valueless ?? new Set<string>();
   for (let i = 0; i < args.length; i++) {
     const token = args[i];
-    if (token === undefined || !token.startsWith('-')) {
+    if (token === undefined || !token.startsWith("-")) {
       continue;
     }
     if (!known.has(token)) {
@@ -41,7 +41,7 @@ export function hasUnknownFlags(
       continue;
     }
     const next = args[i + 1];
-    if (next !== undefined && !next.startsWith('-')) {
+    if (next !== undefined && !next.startsWith("-")) {
       i += 1;
     }
   }

@@ -1,6 +1,6 @@
-import type { AfterUpdateOutcome } from './after-update.js';
-import type { RepoEntry } from '../infra/config.js';
-import { fetchWithRetry, type FetchWithRetryDeps } from '../infra/fetch-retry.js';
+import type { AfterUpdateOutcome } from "./after-update.js";
+import type { RepoEntry } from "../infra/config.js";
+import { fetchWithRetry, type FetchWithRetryDeps } from "../infra/fetch-retry.js";
 import {
   countBehindUpstream,
   errorMessage,
@@ -14,12 +14,12 @@ import {
   stashPop,
   stashPush,
   type GitDeps,
-} from '../infra/git.js';
-import { tryBeginRemoteOperation } from '../infra/remote-operation-throttle.js';
-import { resolveRepoTarget, type ResolveRepoTargetDeps } from '../infra/repo-target.js';
-import { defaultStatePath, repoStateKey } from '../infra/state.js';
+} from "../infra/git.js";
+import { tryBeginRemoteOperation } from "../infra/remote-operation-throttle.js";
+import { resolveRepoTarget, type ResolveRepoTargetDeps } from "../infra/repo-target.js";
+import { defaultStatePath, repoStateKey } from "../infra/state.js";
 
-export type SyncStatus = 'up-to-date' | 'updated' | 'failed';
+export type SyncStatus = "up-to-date" | "updated" | "failed";
 
 export interface SyncOneResult {
   name: string;
@@ -38,11 +38,11 @@ export interface SyncOneDeps extends FetchWithRetryDeps, ResolveRepoTargetDeps {
   statePath?: string;
   now?: () => Date;
   readStateFile?: (path: string) => string;
-  writeStateFile?: (path: string, data: string, encoding: 'utf8') => void;
+  writeStateFile?: (path: string, data: string, encoding: "utf8") => void;
   mkdirState?: (path: string, options: { recursive: boolean }) => void;
 }
 
-const STASH_MESSAGE = 'repos autostash';
+const STASH_MESSAGE = "repos autostash";
 
 async function ensurePathExists(
   path: string,
@@ -60,13 +60,13 @@ function failResult(entry: RepoEntry, branch: string, reason: string): SyncOneRe
     name: entry.name,
     path: entry.path,
     branch,
-    status: 'failed',
+    status: "failed",
     reason,
   };
 }
 
 export async function syncOne(entry: RepoEntry, deps: SyncOneDeps = {}): Promise<SyncOneResult> {
-  let branch = '';
+  let branch = "";
   let working = entry;
   let git: GitDeps;
   let accessPath: (path: string) => Promise<void>;
@@ -110,7 +110,7 @@ export async function syncOne(entry: RepoEntry, deps: SyncOneDeps = {}): Promise
   try {
     await getUpstreamRef(git);
   } catch {
-    return failResult(working, branch, 'current branch has no upstream');
+    return failResult(working, branch, "current branch has no upstream");
   }
 
   try {
@@ -135,7 +135,7 @@ export async function syncOne(entry: RepoEntry, deps: SyncOneDeps = {}): Promise
       name: working.name,
       path: working.path,
       branch,
-      status: 'up-to-date',
+      status: "up-to-date",
     };
   }
 
@@ -163,7 +163,7 @@ export async function syncOne(entry: RepoEntry, deps: SyncOneDeps = {}): Promise
             // leave stash if pop fails after abort
           }
         }
-        return failResult(working, branch, 'local and remote conflict');
+        return failResult(working, branch, "local and remote conflict");
       }
       throw error;
     }
@@ -173,7 +173,7 @@ export async function syncOne(entry: RepoEntry, deps: SyncOneDeps = {}): Promise
         await stashPop(git);
       } catch (error) {
         if (isConflictError(error)) {
-          return failResult(working, branch, 'local and remote conflict');
+          return failResult(working, branch, "local and remote conflict");
         }
         return failResult(
           working,
@@ -187,7 +187,7 @@ export async function syncOne(entry: RepoEntry, deps: SyncOneDeps = {}): Promise
       name: working.name,
       path: working.path,
       branch,
-      status: 'updated',
+      status: "updated",
     };
   } catch (error) {
     return failResult(working, branch, errorMessage(error));
